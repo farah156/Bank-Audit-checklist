@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banking Cybersecurity Audit Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>/* ==========================================================
+   Visual identity: "security printing" — the engraved,
+   guilloché language of banknotes and bank cheques.
+   ========================================================== */
+:root{
+  --ink:#0f2238;        /* intaglio navy */
+  --ink-2:#3a4a5e;
+  --ink-3:#6b7889;
+  --paper:#eef2ef;      /* cool security paper */
+  --sheet:#fbfcfb;
+  --rule:#d5ddd8;
+  --brass:#b38b3a;      /* engraving / seal metal */
+  --brass-2:#e2c27a;
+  --teal:#1f5d63;
+  /* status (reserved: always shown with a label) */
+  --pass:#2e7d4f; --partial:#c98a0b; --fail:#b3261e; --na:#8a948f; --open:#c9d1cd;
+  /* standards (validated categorical set) */
+  --pci:#c4561c; --iso:#2a78d6; --csf:#a03fb0;
+  /* sequential (open-gap intensity) */
+  --s0:#f3f5f3; --s1:#f6d6d1; --s2:#eba399; --s3:#d4675a; --s4:#a8322a; --s5:#6e1a14;
+  --r-lg:18px; --r-md:12px; --r-sm:7px;
+  --font:"Archivo","Segoe UI",system-ui,sans-serif;
+  --font-ar:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);font-variation-settings:"wdth" 100;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+html[lang=ar] body{font-family:var(--font-ar);font-size:15.5px;line-height:1.8}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--iso)}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------------- hero ---------------- */
+.hero{position:relative;background:var(--ink);color:#eef2ef;overflow:hidden;isolation:isolate}
+.hero .engrave{position:absolute;inset:0;z-index:-1;opacity:.55;pointer-events:none}
+.hero-in{max-width:1320px;margin:0 auto;padding:30px 32px 26px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:28px;align-items:center}
+.lang{display:inline-flex;border:1px solid rgba(226,194,122,.45);border-radius:999px;padding:3px;gap:2px}
+.lang button{background:transparent;border:0;color:#e9ece9;padding:5px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13px}
+.lang button[aria-pressed=true]{background:var(--brass-2);color:var(--ink)}
+.hero h1{margin:18px 0 10px;font-weight:800;font-size:clamp(34px,4.6vw,60px);line-height:.96;letter-spacing:-.02em;font-variation-settings:"wdth" 122;max-width:13ch;color:#f6f4ec}
+html[lang=ar] .hero h1{font-family:var(--font-ar);font-weight:700;letter-spacing:0;line-height:1.25;max-width:16ch;font-size:clamp(30px,3.8vw,48px)}
+.hero .lede{margin:0;max-width:56ch;color:#b9c4cf;font-size:15.5px}
+.stds{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.stds span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#dfe4e8;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 11px 4px 8px;direction:ltr}
+.stds i{width:9px;height:9px;border-radius:50%}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.btn{text-decoration:none;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);padding:9px 15px;border-radius:999px;cursor:pointer;font-weight:600;font-size:13.5px;display:inline-flex;gap:7px;align-items:center;transition:background .15s,border-color .15s,color .15s}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--brass-2);border-color:var(--brass-2);color:var(--ink)}
+.btn.primary:hover{background:#ecd08f}
+.btn.ghost{background:transparent;color:#e9ece9;border-color:rgba(255,255,255,.25)}
+.btn.ghost:hover{border-color:var(--brass-2);color:#fff}
+.meta{max-width:1320px;margin:0 auto;padding:0 32px 26px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.meta label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#9fadbb}
+.meta input{background:rgba(255,255,255,.06);border:0;border-bottom:1px solid rgba(226,194,122,.5);border-radius:6px 6px 0 0;color:#fff;padding:8px 10px;font-size:14.5px}
+.meta input::placeholder{color:rgba(255,255,255,.4)}
+.meta input:focus{background:rgba(255,255,255,.1);outline:none;border-bottom-color:var(--brass-2)}
+input[type=date]{color-scheme:dark}
+
+/* rosette */
+.rosette{position:relative;width:400px;max-width:100%;aspect-ratio:1}
+.rosette svg{width:100%;height:100%;overflow:visible}
+.rosette .sector{cursor:pointer;transition:opacity .2s}
+.rosette .sector:hover{opacity:.82}
+.rosette .center{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}
+.rosette .pct{font-weight:800;font-size:54px;line-height:1;font-variation-settings:"wdth" 112;color:#f6f4ec;letter-spacing:-.02em}
+.rosette .pct-l{font-size:12.5px;color:var(--brass-2);margin-top:4px}
+.rosette .grow{transform-origin:200px 200px;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scale(.55) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.rosette-key{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:8px;font-size:12px;color:#c8d0d8}
+.rosette-key span{display:inline-flex;gap:6px;align-items:center}
+.rosette-key i{width:10px;height:10px;border-radius:3px}
+
+/* ---------------- layout ---------------- */
+main{max-width:1320px;margin:0 auto;padding:28px 32px 90px}
+.sec-title{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 14px}
+.sec-title h2{margin:0;font-size:24px;font-weight:800;font-variation-settings:"wdth" 115;letter-spacing:-.01em}
+html[lang=ar] .sec-title h2{font-weight:700;letter-spacing:0}
+.sec-title p{margin:0;color:var(--ink-3);font-size:13.5px}
+.viz-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:30px}
+.viz{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-lg);padding:18px 20px 16px;min-width:0}
+.viz h3{margin:0 0 2px;font-size:15.5px;font-weight:700}
+.viz .hint{margin:0 0 14px;font-size:12.5px;color:var(--ink-3)}
+.viz.wide{grid-column:1/-1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink-2);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+/* stacked status bars (HTML so it mirrors in RTL) */
+.sbars{display:grid;gap:9px}
+.sbar{display:grid;grid-template-columns:minmax(150px,230px) 1fr 44px;gap:12px;align-items:center;cursor:pointer;background:none;border:0;padding:2px 0;text-align:start}
+.sbar .nm{font-size:13.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar .track{display:flex;gap:2px;height:16px}
+.sbar .track i{display:block;height:100%;transition:flex-grow .5s;min-width:0}
+.sbar .track i:first-child{border-start-start-radius:4px;border-end-start-radius:4px}
+.sbar .track i:last-child{border-start-end-radius:4px;border-end-end-radius:4px}
+.sbar .val{font-size:13px;font-weight:700;text-align:end}
+.sbar[aria-pressed=true] .nm{color:var(--ink);font-weight:700}
+.sbar:hover .nm{color:var(--ink)}
+
+/* heatmap */
+.heat{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px;align-items:stretch}
+.heat .hd{font-size:12px;color:var(--ink-3);padding:4px 2px;text-align:center;align-self:end;line-height:1.25}
+.heat .rh{font-size:12.5px;color:var(--ink-2);font-weight:600;padding-inline-end:8px;display:flex;align-items:center}
+.heat button.cell{border:0;border-radius:8px;min-height:56px;cursor:pointer;display:grid;place-items:center;font-weight:800;font-size:20px;font-variation-settings:"wdth" 110;transition:transform .12s}
+.heat button.cell:hover{transform:scale(1.04)}
+.heat button.cell[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+.heat .zero{color:#a9b3ae;font-weight:500;font-size:15px}
+.heat-scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);margin-top:12px}
+.heat-scale .ramp{display:flex;gap:2px}
+.heat-scale .ramp i{width:22px;height:9px;border-radius:2px}
+
+/* standards coverage matrix */
+.cov{display:grid;grid-template-columns:minmax(140px,1fr) repeat(3,82px);gap:6px 4px;align-items:center}
+.cov .hd{font-size:12px;font-weight:700;text-align:center;direction:ltr}
+.cov .nm{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cov .dot{display:grid;place-items:center;height:34px}
+.cov .dot b{display:grid;place-items:center;border-radius:50%;color:#fff;font-size:11.5px;font-weight:700;box-shadow:0 0 0 2px var(--sheet)}
+.cov-total{display:grid;grid-template-columns:minmax(140px,1fr) repeat(3,82px);gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--rule);font-size:13px;font-weight:700}
+.cov-total span{text-align:center}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--sheet);overflow:hidden;margin-bottom:16px}
+.kpi{padding:14px 18px;border:0;border-inline-end:1px solid var(--rule);background:transparent;text-align:start;cursor:pointer;position:relative}
+.kpi:last-child{border-inline-end:0}
+.kpi .n{font-size:30px;font-weight:800;line-height:1.05;font-variation-settings:"wdth" 112}
+.kpi .l{font-size:12.5px;color:var(--ink-3);display:flex;gap:6px;align-items:center}
+.kpi .l i{width:9px;height:9px;border-radius:50%}
+.kpi[aria-pressed=true]{background:#f1f5f2;box-shadow:inset 0 -3px 0 var(--ink)}
+.kpi:hover{background:#f5f8f6}
+
+/* ---------------- toolbar ---------------- */
+.toolbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);padding:12px 0;margin:0 0 4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--rule)}
+.search{flex:1 1 200px;position:relative}
+.search input{width:100%;padding:10px 14px 10px 38px;border:1px solid var(--rule);border-radius:999px;background:var(--sheet)}
+html[dir=rtl] .search input{padding:10px 38px 10px 14px}
+.search svg{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:14px;color:var(--ink-3)}
+.toolbar select{padding:9px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--sheet);max-width:175px}
+.toolbar .btn{padding:8px 12px}
+.toggle{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600;cursor:pointer;user-select:none;background:var(--sheet);border:1px solid var(--rule);border-radius:999px;padding:8px 14px}
+.toggle input{appearance:none;width:32px;height:18px;border-radius:999px;background:#c5cec9;position:relative;cursor:pointer;transition:.2s;margin:0}
+.toggle input::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.toggle input:checked{background:var(--teal)}
+.toggle input:checked::after{inset-inline-start:16px}
+.result-count{font-size:13px;color:var(--ink-3);margin:8px 2px 4px}
+
+/* ---------------- domain sections & items ---------------- */
+section.domain{margin:26px 0 8px}
+.domain-head{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin:0 0 12px}
+.domain-head .seal{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:var(--sheet);border:1px solid var(--rule);position:relative}
+.domain-head .seal svg{position:absolute;inset:-4px;width:54px;height:54px}
+.domain-head h2{font-size:20px;margin:0;font-weight:800;font-variation-settings:"wdth" 112;letter-spacing:-.01em}
+html[lang=ar] .domain-head h2{font-weight:700;letter-spacing:0}
+.domain-head .mini{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-3)}
+.domain-head .mini .track{display:flex;gap:2px;width:130px;height:8px}
+.domain-head .mini .track i{display:block;height:100%}
+.domain-head .mini .track i:first-child{border-start-start-radius:4px;border-end-start-radius:4px}
+.domain-head .mini .track i:last-child{border-start-end-radius:4px;border-end-end-radius:4px}
+.domain-empty{font-size:13.5px;color:var(--ink-3);padding:14px 16px;border:1px dashed var(--rule);border-radius:var(--r-md);background:var(--sheet)}
+
+.item{background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-md);margin-bottom:10px;position:relative;transition:opacity .35s,transform .35s,max-height .45s,margin .45s;overflow:hidden}
+.item::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:var(--open)}
+.item[data-status=pass]::before{background:var(--pass)}
+.item[data-status=partial]::before{background:var(--partial)}
+.item[data-status=fail]::before{background:var(--fail)}
+.item[data-status=na]::before{background:var(--na)}
+.item.open{border-color:#b9c5bf;box-shadow:0 10px 30px -18px rgba(15,34,56,.35)}
+.item.leaving{opacity:0;transform:translateX(40px)}
+html[dir=rtl] .item.leaving{transform:translateX(-40px)}
+.item-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;padding:15px 18px 15px 22px;align-items:start;cursor:pointer}
+html[dir=rtl] .item-head{padding:15px 22px 15px 18px}
+.item-id{font-weight:800;font-size:12.5px;color:var(--ink);font-variation-settings:"wdth" 118;border:1.5px solid var(--ink);padding:3px 8px;border-radius:5px;white-space:nowrap;margin-top:2px;direction:ltr}
+.item-tl{font-weight:600;font-size:15.5px;margin:0 0 8px;line-height:1.4}
+.badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.badge{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap;display:inline-flex;gap:5px;align-items:center;background:#eef2ef;color:var(--ink-2)}
+.badge .pip{width:8px;height:8px;border-radius:50%}
+.badge.u-I{background:var(--fail);color:#fff}
+.ref{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;cursor:pointer;border:1.5px solid;background:transparent;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.ref.PCI{color:var(--pci);border-color:color-mix(in srgb,var(--pci) 45%,white)}
+.ref.ISO{color:var(--iso);border-color:color-mix(in srgb,var(--iso) 45%,white)}
+.ref.CSF{color:var(--csf);border-color:color-mix(in srgb,var(--csf) 45%,white)}
+.ref:hover{background:color-mix(in srgb,currentColor 8%,white)}
+.head-right{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.stamp{font-size:12px;font-weight:800;font-variation-settings:"wdth" 118;border:2px solid currentColor;border-radius:6px;padding:1px 8px;transform:rotate(-4deg);opacity:.9}
+.stamp.fail{color:var(--fail)} .stamp.partial{color:var(--partial)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:#fff;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink-2);border-radius:999px;white-space:nowrap}
+.seg button:hover{background:#eef2ef}
+.seg button[aria-pressed=true][data-v=pass]{background:var(--pass);color:#fff}
+.seg button[aria-pressed=true][data-v=partial]{background:var(--partial);color:#fff}
+.seg button[aria-pressed=true][data-v=fail]{background:var(--fail);color:#fff}
+.seg button[aria-pressed=true][data-v=na]{background:var(--na);color:#fff}
+.chev{transition:transform .2s;color:var(--ink-3)}
+.item.open .chev{transform:rotate(180deg)}
+
+.item-body{display:none;padding:0 22px 20px;border-top:1px dashed var(--rule)}
+.item.open .item-body{display:block;animation:unfold .25s ease-out}
+@keyframes unfold{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.q-box{position:relative;margin:16px 0;padding:16px 18px 16px 20px;border-radius:var(--r-md);background:var(--ink);color:#f3f1ea;overflow:hidden}
+.q-box .k{font-size:12.5px;color:var(--brass-2);font-weight:600}
+.q-box p{margin:5px 0 0;font-size:17px;font-weight:600;line-height:1.45;max-width:75ch}
+.q-box svg{position:absolute;inset-inline-end:-30px;top:-30px;width:150px;height:150px;opacity:.35}
+.body-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
+.sub-k{font-size:13px;font-weight:700;color:var(--ink);margin:6px 0 8px}
+.actions{list-style:none;padding:0;margin:0;counter-reset:a}
+.actions li{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #e7ece9}
+.actions li:last-child{border-bottom:0}
+.actions input{appearance:none;margin-top:3px;width:18px;height:18px;border:1.5px solid #9aa7a0;border-radius:5px;flex:none;cursor:pointer;display:grid;place-items:center;background:#fff}
+.actions input:checked{background:var(--pass);border-color:var(--pass)}
+.actions input:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.actions label{cursor:pointer}
+.actions li.done label{color:var(--ink-3);text-decoration:line-through;text-decoration-color:#9aa7a0}
+.actions .enh{font-size:11.5px;font-weight:700;color:var(--teal);border:1px solid #b5d0cd;border-radius:999px;padding:0 7px;margin-inline-end:6px}
+.just{font-size:14px;color:var(--ink-2);margin:0 0 16px;max-width:65ch}
+.adjust{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.adjust label{font-size:12.5px;color:var(--ink-3);display:flex;flex-direction:column;gap:3px}
+.adjust select{padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:#fff;font-size:13px}
+textarea.notes{width:100%;min-height:80px;border:1px solid var(--rule);border-radius:var(--r-md);padding:10px 12px;resize:vertical;font-size:14px;background:#fff;background-image:repeating-linear-gradient(transparent 0 25px,#eef2ef 25px 26px);line-height:26px}
+.ref-list{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.ref-row{display:flex;gap:9px;align-items:baseline;font-size:13.5px}
+.ref-row .t{color:var(--ink-2)}
+
+/* ---------------- tooltip / modal / toast ---------------- */
+#tip{position:fixed;z-index:60;background:var(--ink);color:#fff;font-size:12.5px;padding:7px 11px;border-radius:8px;max-width:320px;pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:0 8px 24px rgba(15,34,56,.25);line-height:1.45}
+#tip.show{opacity:1}
+#tip b{color:var(--brass-2)}
+.modal-back{position:fixed;inset:0;background:rgba(15,34,56,.55);z-index:50;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px)}
+.modal-back.show{display:flex}
+.modal{background:var(--sheet);border-radius:var(--r-lg);max-width:640px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:pop .2s ease-out}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.modal-h{padding:18px 22px 12px;border-bottom:1px solid var(--rule);display:flex;gap:10px;align-items:flex-start}
+.modal-h h3{margin:0;font-size:18px;flex:1}
+.modal-h .x{border:0;background:#e9eeeb;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:18px;flex:none}
+.modal-b{padding:18px 22px 22px}
+.std-tag{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:999px;color:#fff;margin-bottom:8px;direction:ltr}
+.para-note{font-size:12.5px;color:var(--ink-3);background:#f0f3f1;border-radius:var(--r-sm);padding:9px 12px;margin:12px 0}
+.quote{border-inline-start:3px solid var(--brass);background:#f7f8f4;padding:11px 15px;border-radius:6px;margin:10px 0;font-size:15px}
+.used-by{font-size:13px;color:var(--ink-2)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 12px 10px 16px;border-radius:999px;display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:.25s;z-index:70;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.toast button{background:var(--brass-2);border:0;color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer;font-weight:700}
+
+/* ---------------- report ---------------- */
+#report{display:none}
+body.show-report #report{display:block}
+body.show-report #checklist,body.show-report .toolbar,body.show-report .result-count,body.show-report #posture{display:none}
+.report-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap;margin:4px 0 18px}
+.report-head h2{margin:0;font-size:32px;font-weight:800;font-variation-settings:"wdth" 120;letter-spacing:-.02em;line-height:1.05}
+html[lang=ar] .report-head h2{font-weight:700;letter-spacing:0;font-size:28px}
+.report-head p{margin:6px 0 0;color:var(--ink-3);font-size:14px;max-width:70ch}
+.report-head .who{color:var(--ink);font-weight:600}
+.tier{margin:26px 0 10px;display:flex;align-items:center;gap:12px}
+.tier h3{margin:0;font-size:17px;font-weight:700}
+.tier .pill{font-size:13px;font-weight:800;border-radius:8px;padding:3px 10px;color:#fff;font-variation-settings:"wdth" 118}
+.rtable{width:100%;border-collapse:separate;border-spacing:0;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r-md);overflow:hidden;font-size:13.5px}
+.rtable th{background:#f0f3f1;text-align:start;font-size:12.5px;color:var(--ink-3);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--rule)}
+.rtable td{padding:12px;border-bottom:1px solid #e7ece9;vertical-align:top}
+.rtable tr:last-child td{border-bottom:0}
+.rtable ul{margin:0;padding-inline-start:18px}
+.rtable li{margin-bottom:3px}
+.rtable .rk{font-weight:800;font-size:18px;font-variation-settings:"wdth" 115}
+.stat-pill{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;color:#fff;white-space:nowrap}
+.empty-report{background:var(--sheet);border:1px dashed var(--rule);border-radius:var(--r-md);padding:34px;text-align:center;color:var(--ink-3)}
+.note-cell{font-style:italic;color:var(--ink-2);font-size:12.5px;margin-top:6px}
+
+/* roadmap timeline (HTML grid, mirrors in RTL) */
+.roadmap{display:grid;grid-template-columns:minmax(140px,200px) repeat(4,minmax(0,1fr));border:1px solid var(--rule);border-radius:var(--r-md);overflow:hidden;background:var(--sheet)}
+.roadmap .h{padding:10px 12px;font-size:12.5px;font-weight:700;color:#fff;text-align:center}
+.roadmap .corner{background:var(--ink);color:#c9d2db;text-align:start}
+.roadmap .lane{padding:10px 12px;font-size:13px;color:var(--ink-2);border-top:1px solid #e7ece9;display:flex;align-items:center;background:#f6f8f6}
+.roadmap .slot{border-top:1px solid #e7ece9;border-inline-start:1px dashed #dfe5e1;padding:8px;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;min-height:44px}
+.chip{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;color:#fff;cursor:pointer;border:0;direction:ltr;font-variation-settings:"wdth" 110}
+.chip:hover{filter:brightness(1.1)}
+.wbars{display:grid;gap:8px}
+.wbar{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:12px;align-items:center;font-size:13px}
+.wbar .t{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wbar .b{display:flex;align-items:center;gap:8px}
+.wbar .b i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--ink)}
+html[dir=rtl] .wbar .b i{border-radius:4px 0 0 4px}
+.wbar .b span{font-weight:700;font-size:12.5px}
+.rep-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:8px}
+
+footer{max-width:1320px;margin:0 auto;padding:0 32px 44px;font-size:13px;color:var(--ink-3)}
+footer .src{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+
+@media (max-width:1050px){
+  .hero-in{grid-template-columns:1fr;justify-items:start}
+  .rosette{width:340px;justify-self:center}
+  .viz-grid,.rep-grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpi:nth-child(3){border-inline-end:0}
+}
+@media (max-width:720px){
+  main{padding:20px 16px 80px}
+  .hero-in{padding:22px 18px}
+  .meta{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 18px 20px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .body-grid{grid-template-columns:1fr}
+  .item-head{grid-template-columns:auto minmax(0,1fr)}
+  .head-right{grid-column:1/-1;align-items:flex-start;flex-direction:row;flex-wrap:wrap;justify-content:space-between}
+  .sbar,.wbar{grid-template-columns:110px 1fr 36px}
+  .cov,.cov-total{grid-template-columns:minmax(100px,1fr) repeat(3,56px)}
+  .roadmap{grid-template-columns:90px repeat(4,minmax(0,1fr));font-size:11px}
+  .domain-head .mini .track{width:70px}
+  .domain-head{grid-template-columns:auto 1fr}.domain-head .mini{grid-column:1/-1}
+  .kpi{border-bottom:1px solid var(--rule)}
+}
+@media print{
+  .hero .engrave,.hero-actions,.lang,.toolbar,#posture,#checklist,.toast,#tip,footer .no-print,.rosette{display:none!important}
+  body{background:#fff}
+  .hero{background:#fff;color:var(--ink);border-bottom:2px solid var(--ink)}
+  .hero h1{color:var(--ink);font-size:30px;max-width:none}
+  .hero .lede,.stds span{color:var(--ink-2)}
+  .hero-in{grid-template-columns:1fr;padding:0 0 10px}
+  .meta{padding:0 0 10px} .meta input{color:var(--ink);background:none;border:0;padding:0} .meta label{color:var(--ink-3)}
+  #report{display:block!important}
+  main{padding:10px 0}
+  .rtable{font-size:11px} .rtable tr,.roadmap,.viz{break-inside:avoid}
+  .report-head .btn{display:none}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <svg class="engrave" id="engrave" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
+  <div class="hero-in">
+    <div>
+      <div class="lang" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="ar">عربي</button></div>
+      <h1 data-t="title">Banking Cybersecurity Audit Checklist</h1>
+      <p class="lede" data-t="subtitle"></p>
+      <div class="stds"><span><i style="background:var(--pci)"></i>PCI DSS v4.0.1</span><span><i style="background:var(--iso)"></i>ISO/IEC 27001:2022</span><span><i style="background:var(--csf)"></i>NIST CSF 2.0</span></div>
+      <div class="hero-actions">
+        <button class="btn primary" id="reportBtn" data-act="report">Prioritized report</button>
+        <button class="btn ghost" data-act="csv" data-t="exportCsv"></button>
+        <button class="btn ghost" data-act="save" data-t="save"></button>
+        <button class="btn ghost" data-act="load" data-t="load"></button>
+        <button class="btn ghost" data-act="reset" data-t="reset"></button>
+        <input type="file" id="loadFile" accept="application/json" hidden>
+      </div>
+    </div>
+    <div>
+      <div class="rosette" id="rosette"></div>
+      <div class="rosette-key" id="rosetteKey"></div>
+    </div>
+  </div>
+  <div class="meta">
+    <label><span data-t="client"></span><input id="mClient" data-tp="clientPh"></label>
+    <label><span data-t="auditor"></span><input id="mAuditor" data-tp="auditorPh"></label>
+    <label><span data-t="date"></span><input id="mDate" type="date"></label>
+    <label><span data-t="stakeholders"></span><input id="mStake" data-tp="stakeholdersPh"></label>
+  </div>
+</header>
+
+<main>
+  <section id="posture">
+    <div class="sec-title"><h2 data-t="postureTitle"></h2><p data-t="postureSub"></p></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="viz-grid">
+      <div class="viz"><h3 data-t="vStatus"></h3><p class="hint" data-t="vStatusHint"></p><div class="sbars" id="sbars"></div><div class="legend" id="statusLegend"></div></div>
+      <div class="viz"><h3 data-t="vHeat"></h3><p class="hint" data-t="vHeatHint"></p><div class="heat" id="heat"></div><div class="heat-scale" id="heatScale"></div></div>
+      <div class="viz"><h3 data-t="vCov"></h3><p class="hint" data-t="vCovHint"></p><div class="cov" id="cov"></div><div class="cov-total" id="covTotal"></div></div>
+      <div class="viz"><h3 data-t="vOwner"></h3><p class="hint" data-t="vOwnerHint"></p><div class="wbars" id="owners"></div></div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="q" type="search" data-tp="search" aria-label="Search">
+    </div>
+    <select id="fDomain" aria-label="Domain"></select>
+    <select id="fRisk" aria-label="Risk"></select>
+    <select id="fUrg" aria-label="Urgency"></select>
+    <select id="fStatus" aria-label="Status">
+      <option value="" data-t="allStatus"></option><option value="open" data-t="st_open"></option><option value="pass" data-t="st_pass"></option>
+      <option value="partial" data-t="st_partial"></option><option value="fail" data-t="st_fail"></option><option value="na" data-t="st_na"></option>
+    </select>
+    <label class="toggle"><input type="checkbox" id="hideDone"><span data-t="hideDone"></span></label>
+    <button class="btn" data-act="expand" data-t="expandAll"></button>
+    <button class="btn" data-act="collapse" data-t="collapseAll"></button>
+  </div>
+  <div class="result-count" id="count"></div>
+
+  <div id="checklist"></div>
+  <div id="report"></div>
+</main>
+
+<footer>
+  <div data-t="footer"></div>
+  <div class="src" id="srcLinks"></div>
+  <div class="no-print" style="margin-top:6px" data-t="kbd"></div>
+</footer>
+
+<div class="modal-back" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal"><div class="modal-h"><h3 id="modalTitle"></h3><button class="x" aria-label="Close">×</button></div><div class="modal-b" id="modalBody"></div></div>
+</div>
+<div id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+
+<script>/* =====================================================================
+   Banking Cybersecurity Audit Checklist — data
+   Standards:
+     PCI  = PCI DSS v4.0.1 (PCI Security Standards Council, June 2024)
+     ISO  = ISO/IEC 27001:2022, Annex A (and main clauses)
+     CSF  = NIST Cybersecurity Framework (CSF) 2.0 (NIST CSWP 29, Feb 2024)
+   Requirement summaries below are PARAPHRASED for quick reference.
+   Always read the exact wording in the official document before grading.
+   ===================================================================== */
+
+const STANDARDS = {
+  PCI: {
+    name: "PCI DSS v4.0.1",
+    full_en: "Payment Card Industry Data Security Standard v4.0.1 — PCI Security Standards Council",
+    full_ar: "معيار أمن بيانات صناعة بطاقات الدفع، الإصدار 4.0.1 — مجلس معايير أمن صناعة بطاقات الدفع",
+    url: "https://www.pcisecuritystandards.org/document_library/",
+    color: "#b4561e"
+  },
+  ISO: {
+    name: "ISO/IEC 27001:2022",
+    full_en: "ISO/IEC 27001:2022 Information security management systems — Requirements (Annex A controls)",
+    full_ar: "ISO/IEC 27001:2022 أنظمة إدارة أمن المعلومات — المتطلبات (ضوابط الملحق A)",
+    url: "https://www.iso.org/standard/27001",
+    color: "#1f6f8b"
+  },
+  CSF: {
+    name: "NIST CSF 2.0",
+    full_en: "NIST Cybersecurity Framework 2.0 (NIST CSWP 29)",
+    full_ar: "إطار الأمن السيبراني للمعهد الوطني للمعايير والتقنية NIST CSF 2.0 (NIST CSWP 29)",
+    url: "https://doi.org/10.6028/NIST.CSWP.29",
+    color: "#4b5bb5"
+  }
+};
+
+/* key: "STD id" -> [title_en, title_ar, summary_en, summary_ar] */
+const REFS = {
+  /* ---------------- PCI DSS v4.0.1 ---------------- */
+  "PCI 1.2.7": ["NSC configurations reviewed every six months", "مراجعة إعدادات ضوابط أمن الشبكة كل ستة أشهر",
+    "Configurations of network security controls (NSCs) are reviewed at least once every six months to confirm they are relevant and effective.",
+    "تتم مراجعة إعدادات ضوابط أمن الشبكة مرة واحدة على الأقل كل ستة أشهر للتأكد من أنها لا تزال ضرورية وفعّالة."],
+  "PCI 1.3.1": ["Inbound traffic to the CDE is restricted", "تقييد حركة المرور الواردة إلى بيئة بيانات حامل البطاقة",
+    "Inbound traffic to the cardholder data environment (CDE) is restricted to only what is necessary; all other traffic is specifically denied.",
+    "تقتصر حركة المرور الواردة إلى بيئة بيانات حامل البطاقة (CDE) على الضروري فقط، ويُرفض صراحةً كل ما عداها."],
+  "PCI 1.3.2": ["Outbound traffic from the CDE is restricted", "تقييد حركة المرور الصادرة من بيئة بيانات حامل البطاقة",
+    "Outbound traffic from the CDE is restricted to only what is necessary; all other traffic is specifically denied.",
+    "تقتصر حركة المرور الصادرة من بيئة بيانات حامل البطاقة على الضروري فقط، ويُرفض صراحةً كل ما عداها."],
+  "PCI 1.4.1": ["NSCs between trusted and untrusted networks", "ضوابط أمن الشبكة بين الشبكات الموثوقة وغير الموثوقة",
+    "Network security controls are implemented between trusted and untrusted networks.",
+    "يتم تطبيق ضوابط أمن الشبكة بين الشبكات الموثوقة والشبكات غير الموثوقة."],
+  "PCI 2.2.1": ["Configuration standards for all system components", "معايير إعداد لجميع مكونات النظام",
+    "Configuration standards are developed, implemented and maintained for all system components, address known vulnerabilities, and are consistent with industry-accepted hardening standards.",
+    "يتم وضع معايير إعداد وتطبيقها وصيانتها لجميع مكونات النظام، بحيث تعالج الثغرات المعروفة وتتوافق مع معايير التحصين المقبولة في الصناعة."],
+  "PCI 2.2.2": ["Vendor default accounts are managed", "إدارة الحسابات الافتراضية للمورّد",
+    "Vendor default accounts are managed: if used, the default password is changed; if not used, the account is removed or disabled.",
+    "تُدار الحسابات الافتراضية للمورّد: إذا استُخدمت تُغيَّر كلمة المرور الافتراضية، وإذا لم تُستخدم تُحذف أو تُعطَّل."],
+  "PCI 3.2.1": ["Account data storage kept to a minimum", "تقليل تخزين بيانات الحساب إلى الحد الأدنى",
+    "Account data storage is kept to a minimum through data retention and disposal policies, procedures and processes.",
+    "يُحافَظ على تخزين بيانات الحساب في حده الأدنى من خلال سياسات وإجراءات وعمليات للاحتفاظ بالبيانات والتخلص منها."],
+  "PCI 3.3.1": ["SAD not retained after authorization", "عدم الاحتفاظ ببيانات المصادقة الحساسة بعد التفويض",
+    "Sensitive authentication data (SAD) is not retained after authorization, even if encrypted.",
+    "لا يتم الاحتفاظ ببيانات المصادقة الحساسة (SAD) بعد إتمام التفويض، حتى لو كانت مشفّرة."],
+  "PCI 3.4.1": ["PAN is masked when displayed", "إخفاء رقم الحساب الأساسي عند عرضه",
+    "PAN is masked when displayed (the BIN and last four digits are the maximum shown) so that only personnel with a legitimate business need can see more.",
+    "يُخفى رقم الحساب الأساسي (PAN) عند عرضه (الحد الأقصى المعروض هو رقم تعريف البنك وآخر أربعة أرقام) بحيث لا يرى أكثر من ذلك إلا من لديه حاجة عمل مشروعة."],
+  "PCI 3.5.1": ["PAN rendered unreadable wherever stored", "جعل رقم الحساب الأساسي غير مقروء أينما خُزّن",
+    "PAN is rendered unreadable anywhere it is stored using one-way hashes, truncation, index tokens, or strong cryptography with associated key-management.",
+    "يُجعل رقم الحساب الأساسي غير مقروء في أي مكان يُخزَّن فيه باستخدام التجزئة أحادية الاتجاه أو الاقتطاع أو الرموز المرجعية أو التشفير القوي مع إدارة المفاتيح."],
+  "PCI 3.6.1": ["Procedures protect cryptographic keys", "إجراءات لحماية مفاتيح التشفير",
+    "Procedures are defined and implemented to protect cryptographic keys used to protect stored account data against disclosure and misuse.",
+    "يتم تحديد وتطبيق إجراءات لحماية مفاتيح التشفير المستخدمة لحماية بيانات الحساب المخزّنة من الإفشاء وسوء الاستخدام."],
+  "PCI 3.7.1": ["Key management: generation of strong keys", "إدارة المفاتيح: توليد مفاتيح قوية",
+    "Key-management policies and procedures are implemented to include generation of strong cryptographic keys used to protect stored account data.",
+    "تُطبَّق سياسات وإجراءات إدارة المفاتيح بحيث تشمل توليد مفاتيح تشفير قوية لحماية بيانات الحساب المخزّنة."],
+  "PCI 4.2.1": ["Strong cryptography for PAN in transit", "تشفير قوي لرقم الحساب الأساسي أثناء النقل",
+    "Strong cryptography and security protocols safeguard PAN during transmission over open, public networks; only trusted keys and certificates are accepted.",
+    "يحمي التشفير القوي وبروتوكولات الأمان رقم الحساب الأساسي أثناء نقله عبر الشبكات العامة المفتوحة، ولا تُقبل إلا المفاتيح والشهادات الموثوقة."],
+  "PCI 5.2.1": ["Anti-malware deployed on system components", "نشر حلول مكافحة البرمجيات الخبيثة على مكونات النظام",
+    "An anti-malware solution is deployed on all system components, except those identified in periodic evaluations as not at risk from malware.",
+    "يُنشر حل لمكافحة البرمجيات الخبيثة على جميع مكونات النظام، باستثناء ما يثبت التقييم الدوري أنه غير معرّض لخطرها."],
+  "PCI 5.3.1": ["Anti-malware kept current", "تحديث حلول مكافحة البرمجيات الخبيثة باستمرار",
+    "The anti-malware solution is kept current via automatic updates.",
+    "يُحافَظ على تحديث حل مكافحة البرمجيات الخبيثة من خلال التحديثات التلقائية."],
+  "PCI 6.2.1": ["Bespoke and custom software developed securely", "تطوير البرمجيات المخصصة بشكل آمن",
+    "Bespoke and custom software is developed securely, based on industry standards and best practices, with security considered in every stage of the software development lifecycle.",
+    "تُطوَّر البرمجيات المخصصة بشكل آمن وفق معايير الصناعة وأفضل الممارسات، مع مراعاة الأمن في كل مراحل دورة حياة تطوير البرمجيات."],
+  "PCI 6.2.4": ["Engineering techniques prevent common attacks", "تقنيات هندسية لمنع الهجمات الشائعة",
+    "Software engineering techniques or other methods are defined and used to prevent or mitigate common software attacks (e.g., injection, cross-site scripting, access-control bypass).",
+    "تُحدَّد وتُستخدم تقنيات هندسة البرمجيات لمنع الهجمات البرمجية الشائعة أو الحد منها (مثل الحقن، والبرمجة النصية عبر المواقع، وتجاوز التحكم في الوصول)."],
+  "PCI 6.3.3": ["Patches installed; critical within one month", "تثبيت التحديثات الأمنية؛ الحرجة خلال شهر",
+    "System components are protected by installing applicable security patches; critical or high-security patches are installed within one month of release.",
+    "تُحمى مكونات النظام بتثبيت التحديثات الأمنية المطبقة، وتُثبَّت التحديثات الحرجة أو عالية الخطورة خلال شهر من صدورها."],
+  "PCI 6.4.2": ["Automated solution protects public-facing web apps", "حل آلي لحماية تطبيقات الويب العامة",
+    "For public-facing web applications, an automated technical solution (e.g., a WAF) is deployed that continually detects and prevents web-based attacks.",
+    "بالنسبة لتطبيقات الويب المتاحة للعامة، يُنشر حل تقني آلي (مثل جدار حماية تطبيقات الويب) يكتشف الهجمات عبر الويب ويمنعها باستمرار."],
+  "PCI 7.2.1": ["Access control model defined", "تحديد نموذج التحكم في الوصول",
+    "An access control model is defined that grants access appropriately according to the entity's business and access needs.",
+    "يُحدَّد نموذج للتحكم في الوصول يمنح الصلاحيات بما يتناسب مع احتياجات العمل والوصول في المؤسسة."],
+  "PCI 7.2.2": ["Access by job function and least privilege", "منح الوصول حسب الوظيفة ووفق مبدأ الحد الأدنى من الصلاحيات",
+    "Access is assigned to users, including privileged users, based on job classification and function and the least privileges necessary.",
+    "تُمنح الصلاحيات للمستخدمين، بما فيهم ذوو الصلاحيات المميزة، بناءً على التصنيف الوظيفي وبأقل قدر لازم من الصلاحيات."],
+  "PCI 7.2.4": ["User accounts and privileges reviewed every six months", "مراجعة حسابات المستخدمين وصلاحياتهم كل ستة أشهر",
+    "All user accounts and related access privileges, including third-party/vendor accounts, are reviewed at least once every six months.",
+    "تتم مراجعة جميع حسابات المستخدمين وصلاحياتها، بما فيها حسابات الأطراف الثالثة والموردين، مرة على الأقل كل ستة أشهر."],
+  "PCI 8.2.1": ["All users assigned a unique ID", "تخصيص معرّف فريد لكل مستخدم",
+    "All users are assigned a unique ID before access to system components or cardholder data is allowed.",
+    "يُخصَّص لكل مستخدم معرّف فريد قبل السماح له بالوصول إلى مكونات النظام أو بيانات حامل البطاقة."],
+  "PCI 8.2.2": ["Shared/generic accounts only by exception", "الحسابات المشتركة أو العامة بشكل استثنائي فقط",
+    "Group, shared or generic accounts are used only when necessary on an exception basis, with use limited, justified, approved, and attributable to an individual.",
+    "لا تُستخدم الحسابات الجماعية أو المشتركة أو العامة إلا عند الضرورة وبشكل استثنائي، مع تقييد استخدامها وتبريره واعتماده وربطه بشخص محدد."],
+  "PCI 8.2.5": ["Access for terminated users immediately revoked", "إلغاء وصول المستخدمين المنتهية خدمتهم فورًا",
+    "Access for terminated users is immediately revoked.",
+    "يُلغى وصول المستخدمين المنتهية خدمتهم فورًا."],
+  "PCI 8.2.6": ["Inactive accounts removed/disabled within 90 days", "حذف الحسابات غير النشطة أو تعطيلها خلال 90 يومًا",
+    "Inactive user accounts are removed or disabled within 90 days of inactivity.",
+    "تُحذف حسابات المستخدمين غير النشطة أو تُعطَّل خلال 90 يومًا من عدم النشاط."],
+  "PCI 8.3.4": ["Invalid authentication attempts are limited", "تقييد محاولات المصادقة غير الصحيحة",
+    "Invalid authentication attempts are limited by locking out the user ID after not more than 10 attempts, for a minimum of 30 minutes or until the user's identity is confirmed.",
+    "تُقيَّد محاولات المصادقة الفاشلة بقفل معرّف المستخدم بعد 10 محاولات كحد أقصى، لمدة 30 دقيقة على الأقل أو حتى يتم التحقق من هوية المستخدم."],
+  "PCI 8.3.6": ["Minimum password complexity", "الحد الأدنى لتعقيد كلمات المرور",
+    "Where passwords are used, they are at least 12 characters (or 8 if the system does not support 12) and contain both numeric and alphabetic characters.",
+    "عند استخدام كلمات المرور يجب ألا يقل طولها عن 12 حرفًا (أو 8 إذا كان النظام لا يدعم 12) وأن تحتوي على أرقام وحروف معًا."],
+  "PCI 8.4.2": ["MFA for all access into the CDE", "المصادقة متعددة العوامل لكل وصول إلى بيئة بيانات حامل البطاقة",
+    "Multi-factor authentication is implemented for all access into the CDE.",
+    "تُطبَّق المصادقة متعددة العوامل على كل وصول إلى بيئة بيانات حامل البطاقة."],
+  "PCI 8.4.3": ["MFA for remote network access", "المصادقة متعددة العوامل للوصول البعيد إلى الشبكة",
+    "Multi-factor authentication is implemented for all remote network access originating from outside the entity's network that could access or impact the CDE.",
+    "تُطبَّق المصادقة متعددة العوامل على كل وصول بعيد إلى الشبكة ينشأ من خارج شبكة المؤسسة ويمكنه الوصول إلى بيئة بيانات حامل البطاقة أو التأثير فيها."],
+  "PCI 9.2.1": ["Facility entry controls restrict physical access", "ضوابط دخول المرافق لتقييد الوصول المادي",
+    "Appropriate facility entry controls are in place to restrict physical access to systems in the CDE.",
+    "توجد ضوابط مناسبة لدخول المرافق لتقييد الوصول المادي إلى الأنظمة في بيئة بيانات حامل البطاقة."],
+  "PCI 9.4.1.1": ["Offline backup media stored securely", "تخزين وسائط النسخ الاحتياطي غير المتصلة بشكل آمن",
+    "Offline media backups containing cardholder data are stored in a secure location.",
+    "تُخزَّن النسخ الاحتياطية على الوسائط غير المتصلة التي تحتوي على بيانات حامل البطاقة في موقع آمن."],
+  "PCI 10.2.1": ["Audit logs enabled and active", "تفعيل سجلات التدقيق",
+    "Audit logs are enabled and active for all system components and cardholder data.",
+    "تكون سجلات التدقيق مفعّلة ونشطة لجميع مكونات النظام وبيانات حامل البطاقة."],
+  "PCI 10.4.1": ["Critical logs reviewed at least daily", "مراجعة السجلات الحرجة يوميًا على الأقل",
+    "Security events, logs of CDE components, critical systems and security-function systems are reviewed at least once daily.",
+    "تتم مراجعة الأحداث الأمنية وسجلات مكونات بيئة بيانات حامل البطاقة والأنظمة الحرجة وأنظمة الوظائف الأمنية مرة واحدة يوميًا على الأقل."],
+  "PCI 10.4.1.1": ["Automated mechanisms for log reviews", "آليات مؤتمتة لمراجعة السجلات",
+    "Automated mechanisms are used to perform audit log reviews.",
+    "تُستخدم آليات مؤتمتة لإجراء مراجعات سجلات التدقيق."],
+  "PCI 10.5.1": ["Audit log retention: 12 months / 3 months available", "الاحتفاظ بسجلات التدقيق: 12 شهرًا / 3 أشهر متاحة فورًا",
+    "Audit log history is retained for at least 12 months, with at least the most recent three months immediately available for analysis.",
+    "يُحتفظ بسجل التدقيق لمدة 12 شهرًا على الأقل، مع إتاحة آخر ثلاثة أشهر على الأقل فورًا للتحليل."],
+  "PCI 11.3.1": ["Internal vulnerability scans every three months", "فحص الثغرات الداخلي كل ثلاثة أشهر",
+    "Internal vulnerability scans are performed at least once every three months; high-risk and critical vulnerabilities are resolved and rescans confirm resolution.",
+    "يُجرى فحص داخلي للثغرات مرة على الأقل كل ثلاثة أشهر، وتُعالَج الثغرات الحرجة وعالية الخطورة ويُعاد الفحص للتأكد من معالجتها."],
+  "PCI 11.3.2": ["External ASV scans every three months", "فحص خارجي من مزود فحص معتمد كل ثلاثة أشهر",
+    "External vulnerability scans are performed at least once every three months by a PCI SSC Approved Scanning Vendor (ASV).",
+    "يُجرى فحص خارجي للثغرات مرة على الأقل كل ثلاثة أشهر بواسطة مزود فحص معتمد (ASV) من مجلس PCI SSC."],
+  "PCI 11.4.2": ["Internal penetration testing", "اختبار الاختراق الداخلي",
+    "Internal penetration testing is performed at least once every 12 months and after any significant infrastructure or application upgrade or change.",
+    "يُجرى اختبار اختراق داخلي مرة على الأقل كل 12 شهرًا وبعد أي ترقية أو تغيير جوهري في البنية التحتية أو التطبيقات."],
+  "PCI 11.4.3": ["External penetration testing", "اختبار الاختراق الخارجي",
+    "External penetration testing is performed at least once every 12 months and after any significant infrastructure or application upgrade or change.",
+    "يُجرى اختبار اختراق خارجي مرة على الأقل كل 12 شهرًا وبعد أي ترقية أو تغيير جوهري في البنية التحتية أو التطبيقات."],
+  "PCI 11.5.1": ["Intrusion detection/prevention", "كشف التسلل ومنعه",
+    "Intrusion-detection and/or intrusion-prevention techniques are used to detect and/or prevent intrusions into the network (at the CDE perimeter and critical points).",
+    "تُستخدم تقنيات كشف التسلل و/أو منعه لاكتشاف محاولات اختراق الشبكة و/أو منعها (عند محيط بيئة بيانات حامل البطاقة والنقاط الحرجة)."],
+  "PCI 12.1.1": ["Overall information security policy", "سياسة أمن المعلومات الشاملة",
+    "An overall information security policy is established, published, maintained, and disseminated to all relevant personnel and vendors.",
+    "توضع سياسة شاملة لأمن المعلومات وتُنشر وتُحدَّث وتُعمَّم على جميع الموظفين والموردين المعنيين."],
+  "PCI 12.1.2": ["Policy reviewed every 12 months", "مراجعة السياسة كل 12 شهرًا",
+    "The information security policy is reviewed at least once every 12 months and updated as needed to reflect changes to business objectives or risks.",
+    "تتم مراجعة سياسة أمن المعلومات مرة على الأقل كل 12 شهرًا وتحديثها عند الحاجة لتعكس تغيّر أهداف العمل أو المخاطر."],
+  "PCI 12.1.3": ["Security roles and responsibilities defined", "تحديد الأدوار والمسؤوليات الأمنية",
+    "The security policy clearly defines information security roles and responsibilities for all personnel, and all personnel are aware of and acknowledge them.",
+    "تحدد السياسة الأمنية بوضوح أدوار ومسؤوليات أمن المعلومات لجميع الموظفين، ويكون جميعهم على دراية بها ويقرّون بها."],
+  "PCI 12.1.4": ["Responsibility formally assigned to a CISO", "إسناد المسؤولية رسميًا إلى رئيس أمن المعلومات",
+    "Responsibility for information security is formally assigned to a Chief Information Security Officer or other knowledgeable member of executive management.",
+    "تُسند مسؤولية أمن المعلومات رسميًا إلى رئيس أمن المعلومات أو عضو آخر مؤهل في الإدارة التنفيذية."],
+  "PCI 12.3.1": ["Targeted risk analysis for flexible-frequency requirements", "تحليل مخاطر موجّه للمتطلبات مرنة التكرار",
+    "For each PCI DSS requirement that allows flexibility in how frequently it is performed, a targeted risk analysis is documented to justify the chosen frequency.",
+    "لكل متطلب في المعيار يتيح مرونة في تكرار التنفيذ، يُوثَّق تحليل مخاطر موجّه لتبرير التكرار المختار."],
+  "PCI 12.5.1": ["Inventory of in-scope system components", "جرد مكونات النظام ضمن النطاق",
+    "An inventory of system components in scope for PCI DSS, including a description of function/use, is maintained and kept current.",
+    "يُحتفظ بجرد محدَّث لمكونات النظام الواقعة ضمن نطاق المعيار، يتضمن وصفًا لوظيفة كل منها واستخدامه."],
+  "PCI 12.6.1": ["Formal security awareness program", "برنامج رسمي للتوعية الأمنية",
+    "A formal security awareness program is implemented to make all personnel aware of the information security policy and their role in protecting cardholder data.",
+    "يُطبَّق برنامج رسمي للتوعية الأمنية لتعريف جميع الموظفين بسياسة أمن المعلومات ودورهم في حماية بيانات حامل البطاقة."],
+  "PCI 12.6.3": ["Awareness training on hire and every 12 months", "تدريب توعوي عند التعيين وكل 12 شهرًا",
+    "Personnel receive security awareness training upon hire and at least once every 12 months.",
+    "يتلقى الموظفون تدريب التوعية الأمنية عند التعيين ومرة على الأقل كل 12 شهرًا."],
+  "PCI 12.6.3.1": ["Training covers phishing and social engineering", "التدريب يشمل التصيد الاحتيالي والهندسة الاجتماعية",
+    "Security awareness training includes awareness of threats and vulnerabilities that could impact the CDE, including phishing and related attacks and social engineering.",
+    "يشمل تدريب التوعية الأمنية التهديدات والثغرات التي قد تؤثر في بيئة بيانات حامل البطاقة، بما في ذلك التصيد الاحتيالي والهجمات المرتبطة به والهندسة الاجتماعية."],
+  "PCI 12.7.1": ["Personnel screened before hire", "فحص خلفية الموظفين قبل التعيين",
+    "Potential personnel who will have access to the CDE are screened, within the constraints of local laws, prior to hire to minimize the risk of attacks from internal sources.",
+    "يُجرى فحص خلفية للمرشحين الذين سيصلون إلى بيئة بيانات حامل البطاقة قبل تعيينهم، في حدود القوانين المحلية، لتقليل مخاطر الهجمات الداخلية."],
+  "PCI 12.8.1": ["List of third-party service providers maintained", "الاحتفاظ بقائمة مزودي الخدمات الخارجيين",
+    "A list of all third-party service providers (TPSPs) with which account data is shared, or that could affect its security, is maintained, including a description of services provided.",
+    "يُحتفظ بقائمة بجميع مزودي الخدمات الخارجيين الذين تُشارَك معهم بيانات الحساب أو قد يؤثرون في أمنها، مع وصف للخدمات المقدمة."],
+  "PCI 12.8.2": ["Written agreements with TPSPs", "اتفاقيات مكتوبة مع مزودي الخدمات الخارجيين",
+    "Written agreements with TPSPs include acknowledgements that they are responsible for the security of account data they possess, store, process or transmit, or that could affect the CDE.",
+    "تتضمن الاتفاقيات المكتوبة مع مزودي الخدمات الخارجيين إقرارهم بمسؤوليتهم عن أمن بيانات الحساب التي يحوزونها أو يخزنونها أو يعالجونها أو ينقلونها، أو التي قد تؤثر في البيئة."],
+  "PCI 12.8.3": ["Due diligence before engaging TPSPs", "العناية الواجبة قبل التعاقد مع مزودي الخدمات",
+    "An established process is implemented for engaging TPSPs, including proper due diligence prior to engagement.",
+    "تُطبَّق عملية معتمدة للتعاقد مع مزودي الخدمات الخارجيين تشمل العناية الواجبة المناسبة قبل التعاقد."],
+  "PCI 12.8.4": ["TPSP compliance monitored every 12 months", "مراقبة امتثال مزودي الخدمات كل 12 شهرًا",
+    "A program is implemented to monitor TPSPs' PCI DSS compliance status at least once every 12 months.",
+    "يُطبَّق برنامج لمراقبة حالة امتثال مزودي الخدمات الخارجيين للمعيار مرة على الأقل كل 12 شهرًا."],
+  "PCI 12.8.5": ["Responsibility matrix per TPSP", "مصفوفة المسؤوليات لكل مزود خدمة",
+    "Information is maintained about which PCI DSS requirements are managed by each TPSP, which by the entity, and which are shared.",
+    "يُحتفظ بمعلومات توضح أي متطلبات المعيار يديرها كل مزود خدمة خارجي، وأيها تديرها المؤسسة، وأيها مشتركة."],
+  "PCI 12.10.1": ["Incident response plan exists and is ready", "خطة استجابة للحوادث جاهزة للتفعيل",
+    "An incident response plan exists and is ready to be activated, covering roles, communication and contact strategies (including notifying payment brands and acquirers), containment, recovery, business continuity, data backup, and legal requirements.",
+    "توجد خطة للاستجابة للحوادث جاهزة للتفعيل، تغطي الأدوار، واستراتيجيات التواصل والاتصال (بما في ذلك إخطار العلامات التجارية للدفع والمستحوذين)، والاحتواء، والتعافي، واستمرارية الأعمال، والنسخ الاحتياطي، والمتطلبات القانونية."],
+  "PCI 12.10.2": ["IR plan reviewed and tested every 12 months", "مراجعة خطة الاستجابة واختبارها كل 12 شهرًا",
+    "At least once every 12 months, the incident response plan is reviewed, updated as needed, and tested, including all elements of 12.10.1.",
+    "مرة على الأقل كل 12 شهرًا تتم مراجعة خطة الاستجابة للحوادث وتحديثها عند الحاجة واختبارها بجميع عناصرها المذكورة في 12.10.1."],
+  "PCI 12.10.6": ["IR plan evolves from lessons learned", "تطوير خطة الاستجابة بناءً على الدروس المستفادة",
+    "The incident response plan is modified and evolved according to lessons learned and to incorporate industry developments.",
+    "تُعدَّل خطة الاستجابة للحوادث وتُطوَّر وفقًا للدروس المستفادة ولتواكب مستجدات الصناعة."],
+
+  /* ---------------- ISO/IEC 27001:2022 ---------------- */
+  "ISO 6.1.2": ["Clause 6.1.2 — Information security risk assessment", "البند 6.1.2 — تقييم مخاطر أمن المعلومات",
+    "The organization defines and applies a risk assessment process that identifies, analyses and evaluates information security risks, with consistent and repeatable results.",
+    "تحدد المؤسسة عملية لتقييم المخاطر وتطبقها لتحديد مخاطر أمن المعلومات وتحليلها وتقييمها بنتائج متسقة وقابلة للتكرار."],
+  "ISO A.5.1": ["Policies for information security", "سياسات أمن المعلومات",
+    "An information security policy and topic-specific policies are defined, approved by management, published, communicated, acknowledged and reviewed at planned intervals.",
+    "تُحدَّد سياسة أمن المعلومات والسياسات الخاصة بالموضوعات، وتعتمدها الإدارة، وتُنشر وتُبلَّغ ويُقرّ بها، وتُراجَع على فترات مخططة."],
+  "ISO A.5.2": ["Information security roles and responsibilities", "أدوار ومسؤوليات أمن المعلومات",
+    "Information security roles and responsibilities are defined and allocated according to organizational needs.",
+    "تُحدَّد أدوار ومسؤوليات أمن المعلومات وتُوزَّع وفق احتياجات المؤسسة."],
+  "ISO A.5.3": ["Segregation of duties", "الفصل بين المهام",
+    "Conflicting duties and conflicting areas of responsibility are segregated.",
+    "يتم الفصل بين المهام المتعارضة ومجالات المسؤولية المتعارضة."],
+  "ISO A.5.5": ["Contact with authorities", "التواصل مع الجهات المختصة",
+    "The organization establishes and maintains contact with relevant authorities.",
+    "تُنشئ المؤسسة قنوات اتصال مع الجهات المختصة ذات الصلة وتحافظ عليها."],
+  "ISO A.5.9": ["Inventory of information and other associated assets", "جرد المعلومات والأصول المرتبطة بها",
+    "An inventory of information and other associated assets, including owners, is developed and maintained.",
+    "يُعدّ جرد للمعلومات والأصول المرتبطة بها، بما في ذلك مالكوها، ويُحافَظ على تحديثه."],
+  "ISO A.5.12": ["Classification of information", "تصنيف المعلومات",
+    "Information is classified according to the organization's security needs based on confidentiality, integrity, availability and relevant interested-party requirements.",
+    "تُصنَّف المعلومات وفق احتياجات المؤسسة الأمنية بناءً على السرية والسلامة والإتاحة ومتطلبات الأطراف المعنية."],
+  "ISO A.5.15": ["Access control", "التحكم في الوصول",
+    "Rules to control physical and logical access to information and other associated assets are established and implemented based on business and security requirements.",
+    "توضع قواعد للتحكم في الوصول المادي والمنطقي إلى المعلومات والأصول المرتبطة بها وتُطبَّق بناءً على متطلبات العمل والأمن."],
+  "ISO A.5.16": ["Identity management", "إدارة الهوية",
+    "The full life cycle of identities is managed.",
+    "تُدار دورة حياة الهويات بالكامل."],
+  "ISO A.5.17": ["Authentication information", "معلومات المصادقة",
+    "Allocation and management of authentication information is controlled by a management process, including advising personnel on appropriate handling.",
+    "يخضع تخصيص معلومات المصادقة وإدارتها لعملية إدارية مضبوطة، تشمل توجيه الموظفين إلى التعامل الصحيح معها."],
+  "ISO A.5.18": ["Access rights", "حقوق الوصول",
+    "Access rights are provisioned, reviewed, modified and removed in accordance with the access control policy.",
+    "تُمنح حقوق الوصول وتُراجَع وتُعدَّل وتُزال وفقًا لسياسة التحكم في الوصول."],
+  "ISO A.5.19": ["Information security in supplier relationships", "أمن المعلومات في العلاقات مع الموردين",
+    "Processes and procedures are defined and implemented to manage the information security risks associated with the use of suppliers' products or services.",
+    "تُحدَّد وتُطبَّق عمليات وإجراءات لإدارة مخاطر أمن المعلومات المرتبطة باستخدام منتجات الموردين أو خدماتهم."],
+  "ISO A.5.20": ["Addressing information security within supplier agreements", "معالجة أمن المعلومات في اتفاقيات الموردين",
+    "Relevant information security requirements are established and agreed with each supplier based on the type of relationship.",
+    "توضع متطلبات أمن المعلومات ذات الصلة ويُتفق عليها مع كل مورد بحسب نوع العلاقة."],
+  "ISO A.5.22": ["Monitoring, review and change management of supplier services", "مراقبة خدمات الموردين ومراجعتها وإدارة التغيير فيها",
+    "The organization regularly monitors, reviews, evaluates and manages change in supplier information security practices and service delivery.",
+    "تراقب المؤسسة بانتظام ممارسات أمن المعلومات لدى الموردين وتقديم خدماتهم، وتراجعها وتقيّمها وتدير التغيير فيها."],
+  "ISO A.5.24": ["Incident management planning and preparation", "التخطيط والاستعداد لإدارة الحوادث",
+    "The organization plans and prepares for managing information security incidents by defining, establishing and communicating processes, roles and responsibilities.",
+    "تخطط المؤسسة وتستعد لإدارة حوادث أمن المعلومات من خلال تحديد العمليات والأدوار والمسؤوليات وإنشائها وتبليغها."],
+  "ISO A.5.26": ["Response to information security incidents", "الاستجابة لحوادث أمن المعلومات",
+    "Information security incidents are responded to in accordance with documented procedures.",
+    "يُستجاب لحوادث أمن المعلومات وفقًا لإجراءات موثقة."],
+  "ISO A.5.27": ["Learning from information security incidents", "التعلم من حوادث أمن المعلومات",
+    "Knowledge gained from information security incidents is used to strengthen and improve controls.",
+    "تُستخدم المعرفة المكتسبة من حوادث أمن المعلومات لتعزيز الضوابط وتحسينها."],
+  "ISO A.5.29": ["Information security during disruption", "أمن المعلومات أثناء الاضطرابات",
+    "The organization plans how to maintain information security at an appropriate level during disruption.",
+    "تخطط المؤسسة لكيفية الحفاظ على أمن المعلومات بمستوى مناسب أثناء الاضطرابات."],
+  "ISO A.5.30": ["ICT readiness for business continuity", "جاهزية تقنية المعلومات والاتصالات لاستمرارية الأعمال",
+    "ICT readiness is planned, implemented, maintained and tested based on business continuity objectives and ICT continuity requirements.",
+    "يتم التخطيط لجاهزية تقنية المعلومات والاتصالات وتطبيقها وصيانتها واختبارها بناءً على أهداف استمرارية الأعمال ومتطلبات استمرارية التقنية."],
+  "ISO A.6.1": ["Screening", "التحقق من الخلفية",
+    "Background verification checks on candidates are carried out prior to joining and on an ongoing basis, proportional to business requirements, information classification and perceived risks.",
+    "يُجرى التحقق من خلفية المرشحين قبل الالتحاق وبشكل مستمر، بما يتناسب مع متطلبات العمل وتصنيف المعلومات والمخاطر المتوقعة."],
+  "ISO A.6.3": ["Information security awareness, education and training", "التوعية والتثقيف والتدريب في أمن المعلومات",
+    "Personnel and relevant interested parties receive appropriate awareness, education and training and regular updates of policies and procedures relevant to their job.",
+    "يتلقى الموظفون والأطراف المعنية التوعية والتثقيف والتدريب المناسب وتحديثات منتظمة للسياسات والإجراءات المتعلقة بعملهم."],
+  "ISO A.7.2": ["Physical entry", "الدخول المادي",
+    "Secure areas are protected by appropriate entry controls and access points.",
+    "تُحمى المناطق الآمنة بضوابط دخول ونقاط وصول مناسبة."],
+  "ISO A.8.2": ["Privileged access rights", "حقوق الوصول المميزة",
+    "The allocation and use of privileged access rights is restricted and managed.",
+    "يُقيَّد تخصيص حقوق الوصول المميزة واستخدامها ويُدار."],
+  "ISO A.8.5": ["Secure authentication", "المصادقة الآمنة",
+    "Secure authentication technologies and procedures are implemented based on information access restrictions and the topic-specific policy on access control.",
+    "تُطبَّق تقنيات وإجراءات مصادقة آمنة بناءً على قيود الوصول إلى المعلومات وسياسة التحكم في الوصول."],
+  "ISO A.8.7": ["Protection against malware", "الحماية من البرمجيات الخبيثة",
+    "Protection against malware is implemented and supported by appropriate user awareness.",
+    "تُطبَّق الحماية من البرمجيات الخبيثة مدعومة بتوعية مناسبة للمستخدمين."],
+  "ISO A.8.8": ["Management of technical vulnerabilities", "إدارة الثغرات التقنية",
+    "Information about technical vulnerabilities is obtained, exposure is evaluated, and appropriate measures are taken.",
+    "يتم الحصول على معلومات حول الثغرات التقنية وتقييم مدى التعرض لها واتخاذ الإجراءات المناسبة."],
+  "ISO A.8.9": ["Configuration management", "إدارة الإعدادات",
+    "Configurations, including security configurations, of hardware, software, services and networks are established, documented, implemented, monitored and reviewed.",
+    "توضع إعدادات الأجهزة والبرمجيات والخدمات والشبكات، بما فيها الإعدادات الأمنية، وتُوثَّق وتُطبَّق وتُراقَب وتُراجَع."],
+  "ISO A.8.10": ["Information deletion", "حذف المعلومات",
+    "Information stored in information systems, devices or other storage media is deleted when no longer required.",
+    "تُحذف المعلومات المخزنة في الأنظمة أو الأجهزة أو وسائط التخزين عندما لا تعود هناك حاجة إليها."],
+  "ISO A.8.11": ["Data masking", "إخفاء البيانات",
+    "Data masking is used in accordance with the access control policy, business requirements and applicable legislation.",
+    "يُستخدم إخفاء البيانات وفقًا لسياسة التحكم في الوصول ومتطلبات العمل والتشريعات المعمول بها."],
+  "ISO A.8.12": ["Data leakage prevention", "منع تسرب البيانات",
+    "Data leakage prevention measures are applied to systems, networks and other devices that process, store or transmit sensitive information.",
+    "تُطبَّق تدابير منع تسرب البيانات على الأنظمة والشبكات والأجهزة التي تعالج المعلومات الحساسة أو تخزنها أو تنقلها."],
+  "ISO A.8.13": ["Information backup", "النسخ الاحتياطي للمعلومات",
+    "Backup copies of information, software and systems are maintained and regularly tested in accordance with the agreed backup policy.",
+    "يُحتفظ بنسخ احتياطية من المعلومات والبرمجيات والأنظمة وتُختبر بانتظام وفق سياسة النسخ الاحتياطي المعتمدة."],
+  "ISO A.8.14": ["Redundancy of information processing facilities", "التكرار في مرافق معالجة المعلومات",
+    "Information processing facilities are implemented with redundancy sufficient to meet availability requirements.",
+    "تُنفَّذ مرافق معالجة المعلومات بقدر كافٍ من التكرار لتلبية متطلبات الإتاحة."],
+  "ISO A.8.15": ["Logging", "التسجيل",
+    "Logs that record activities, exceptions, faults and other relevant events are produced, stored, protected and analysed.",
+    "تُنشأ السجلات التي توثق الأنشطة والاستثناءات والأعطال والأحداث ذات الصلة وتُخزَّن وتُحمى وتُحلَّل."],
+  "ISO A.8.16": ["Monitoring activities", "أنشطة المراقبة",
+    "Networks, systems and applications are monitored for anomalous behaviour, and appropriate actions are taken to evaluate potential incidents.",
+    "تُراقب الشبكات والأنظمة والتطبيقات لاكتشاف السلوك غير الطبيعي، وتُتخذ إجراءات مناسبة لتقييم الحوادث المحتملة."],
+  "ISO A.8.20": ["Networks security", "أمن الشبكات",
+    "Networks and network devices are secured, managed and controlled to protect information in systems and applications.",
+    "تُؤمَّن الشبكات وأجهزتها وتُدار وتُضبط لحماية المعلومات في الأنظمة والتطبيقات."],
+  "ISO A.8.22": ["Segregation of networks", "فصل الشبكات",
+    "Groups of information services, users and information systems are segregated in the organization's networks.",
+    "يتم فصل مجموعات خدمات المعلومات والمستخدمين وأنظمة المعلومات داخل شبكات المؤسسة."],
+  "ISO A.8.24": ["Use of cryptography", "استخدام التشفير",
+    "Rules for the effective use of cryptography, including cryptographic key management, are defined and implemented.",
+    "توضع قواعد للاستخدام الفعال للتشفير، بما في ذلك إدارة مفاتيح التشفير، وتُطبَّق."],
+  "ISO A.8.25": ["Secure development life cycle", "دورة حياة التطوير الآمن",
+    "Rules for the secure development of software and systems are established and applied.",
+    "توضع قواعد للتطوير الآمن للبرمجيات والأنظمة وتُطبَّق."],
+  "ISO A.8.26": ["Application security requirements", "متطلبات أمن التطبيقات",
+    "Information security requirements are identified, specified and approved when developing or acquiring applications.",
+    "تُحدَّد متطلبات أمن المعلومات وتُوصَّف وتُعتمد عند تطوير التطبيقات أو اقتنائها."],
+  "ISO A.8.28": ["Secure coding", "البرمجة الآمنة",
+    "Secure coding principles are applied to software development.",
+    "تُطبَّق مبادئ البرمجة الآمنة في تطوير البرمجيات."],
+  "ISO A.8.29": ["Security testing in development and acceptance", "الاختبار الأمني أثناء التطوير والقبول",
+    "Security testing processes are defined and implemented in the development life cycle.",
+    "تُحدَّد عمليات الاختبار الأمني وتُطبَّق ضمن دورة حياة التطوير."],
+
+  /* ---------------- NIST CSF 2.0 ---------------- */
+  "CSF GV.PO-01": ["Cybersecurity risk management policy", "سياسة إدارة مخاطر الأمن السيبراني",
+    "Policy for managing cybersecurity risks is established based on organizational context, cybersecurity strategy, and priorities, and is communicated and enforced.",
+    "توضع سياسة لإدارة مخاطر الأمن السيبراني بناءً على سياق المؤسسة واستراتيجيتها وأولوياتها، وتُبلَّغ وتُفرض."],
+  "CSF GV.RR-02": ["Roles, responsibilities and authorities", "الأدوار والمسؤوليات والصلاحيات",
+    "Roles, responsibilities, and authorities related to cybersecurity risk management are established, communicated, understood, and enforced.",
+    "توضع الأدوار والمسؤوليات والصلاحيات المتعلقة بإدارة مخاطر الأمن السيبراني، وتُبلَّغ وتُفهم وتُفرض."],
+  "CSF GV.RR-04": ["Cybersecurity in human resources practices", "الأمن السيبراني ضمن ممارسات الموارد البشرية",
+    "Cybersecurity is included in human resources practices.",
+    "يُدمج الأمن السيبراني في ممارسات الموارد البشرية."],
+  "CSF GV.SC-02": ["Supplier cybersecurity roles established", "تحديد الأدوار السيبرانية للموردين",
+    "Cybersecurity roles and responsibilities for suppliers, customers, and partners are established, communicated, and coordinated internally and externally.",
+    "توضع أدوار ومسؤوليات الأمن السيبراني للموردين والعملاء والشركاء، وتُبلَّغ وتُنسَّق داخليًا وخارجيًا."],
+  "CSF GV.SC-04": ["Suppliers known and prioritized by criticality", "معرفة الموردين وترتيبهم حسب الأهمية",
+    "Suppliers are known and prioritized by criticality.",
+    "يكون الموردون معروفين ومرتبين حسب درجة أهميتهم."],
+  "CSF GV.SC-05": ["Supply chain requirements in contracts", "متطلبات سلسلة الإمداد في العقود",
+    "Requirements to address cybersecurity risks in supply chains are established, prioritized, and integrated into contracts and other agreements with suppliers and relevant third parties.",
+    "توضع متطلبات معالجة مخاطر الأمن السيبراني في سلاسل الإمداد وتُرتَّب حسب الأولوية وتُدمج في العقود والاتفاقيات مع الموردين والأطراف الثالثة."],
+  "CSF GV.SC-06": ["Due diligence before supplier relationships", "العناية الواجبة قبل العلاقة مع الموردين",
+    "Planning and due diligence are performed to reduce risks before entering into formal supplier or other third-party relationships.",
+    "يُجرى التخطيط والعناية الواجبة لتقليل المخاطر قبل الدخول في علاقات رسمية مع الموردين أو الأطراف الثالثة."],
+  "CSF GV.SC-07": ["Supplier risks managed over the relationship", "إدارة مخاطر الموردين طوال العلاقة",
+    "The risks posed by a supplier, their products and services, and other third parties are understood, recorded, prioritized, assessed, responded to, and monitored over the course of the relationship.",
+    "تُفهم المخاطر التي يشكلها المورد ومنتجاته وخدماته والأطراف الثالثة الأخرى، وتُسجَّل وتُرتَّب وتُقيَّم ويُستجاب لها وتُراقَب طوال مدة العلاقة."],
+  "CSF ID.AM-01": ["Hardware inventories maintained", "جرد الأجهزة",
+    "Inventories of hardware managed by the organization are maintained.",
+    "يُحافَظ على جرد الأجهزة التي تديرها المؤسسة."],
+  "CSF ID.AM-02": ["Software, services and systems inventories", "جرد البرمجيات والخدمات والأنظمة",
+    "Inventories of software, services, and systems managed by the organization are maintained.",
+    "يُحافَظ على جرد البرمجيات والخدمات والأنظمة التي تديرها المؤسسة."],
+  "CSF ID.AM-07": ["Data inventories maintained", "جرد البيانات",
+    "Inventories of data and corresponding metadata for designated data types are maintained.",
+    "يُحافَظ على جرد البيانات والبيانات الوصفية المقابلة لأنواع البيانات المحددة."],
+  "CSF ID.RA-01": ["Vulnerabilities identified and recorded", "تحديد الثغرات وتسجيلها",
+    "Vulnerabilities in assets are identified, validated, and recorded.",
+    "يتم تحديد الثغرات في الأصول والتحقق منها وتسجيلها."],
+  "CSF ID.RA-05": ["Risk understood to prioritize response", "فهم المخاطر لترتيب أولويات الاستجابة",
+    "Threats, vulnerabilities, likelihoods, and impacts are used to understand inherent risk and inform risk response prioritization.",
+    "تُستخدم التهديدات والثغرات والاحتمالات والآثار لفهم المخاطر الكامنة وتوجيه ترتيب أولويات الاستجابة لها."],
+  "CSF ID.IM-02": ["Improvements from tests and exercises", "التحسينات المستخلصة من الاختبارات والتمارين",
+    "Improvements are identified from security tests and exercises, including those done in coordination with suppliers and relevant third parties.",
+    "تُحدَّد التحسينات من الاختبارات والتمارين الأمنية، بما فيها التي تُجرى بالتنسيق مع الموردين والأطراف الثالثة."],
+  "CSF ID.IM-03": ["Improvements from operations", "التحسينات المستخلصة من العمليات",
+    "Improvements are identified from execution of operational processes, procedures, and activities.",
+    "تُحدَّد التحسينات من تنفيذ العمليات والإجراءات والأنشطة التشغيلية."],
+  "CSF ID.IM-04": ["Incident response and other plans maintained", "صيانة خطط الاستجابة للحوادث والخطط الأخرى",
+    "Incident response plans and other cybersecurity plans that affect operations are established, communicated, maintained, and improved.",
+    "توضع خطط الاستجابة للحوادث وخطط الأمن السيبراني الأخرى المؤثرة في العمليات، وتُبلَّغ وتُصان وتُحسَّن."],
+  "CSF PR.AA-01": ["Identities and credentials managed", "إدارة الهويات وبيانات الاعتماد",
+    "Identities and credentials for authorized users, services, and hardware are managed by the organization.",
+    "تدير المؤسسة هويات وبيانات اعتماد المستخدمين والخدمات والأجهزة المصرّح لها."],
+  "CSF PR.AA-03": ["Users, services and hardware authenticated", "مصادقة المستخدمين والخدمات والأجهزة",
+    "Users, services, and hardware are authenticated.",
+    "تتم مصادقة المستخدمين والخدمات والأجهزة."],
+  "CSF PR.AA-05": ["Least privilege and separation of duties", "الحد الأدنى من الصلاحيات والفصل بين المهام",
+    "Access permissions, entitlements, and authorizations are defined in a policy, managed, enforced, and reviewed, and incorporate the principles of least privilege and separation of duties.",
+    "تُحدَّد صلاحيات الوصول والاستحقاقات والتفويضات في سياسة، وتُدار وتُفرض وتُراجَع، وتتضمن مبدأي الحد الأدنى من الصلاحيات والفصل بين المهام."],
+  "CSF PR.AA-06": ["Physical access managed", "إدارة الوصول المادي",
+    "Physical access to assets is managed, monitored, and enforced commensurate with risk.",
+    "يُدار الوصول المادي إلى الأصول ويُراقَب ويُفرض بما يتناسب مع المخاطر."],
+  "CSF PR.AT-01": ["Awareness and training for personnel", "التوعية والتدريب للموظفين",
+    "Personnel are provided with awareness and training so that they possess the knowledge and skills to perform general tasks with cybersecurity risks in mind.",
+    "يحصل الموظفون على التوعية والتدريب ليمتلكوا المعرفة والمهارات اللازمة لأداء مهامهم العامة مع مراعاة مخاطر الأمن السيبراني."],
+  "CSF PR.DS-01": ["Data-at-rest protected", "حماية البيانات المخزّنة",
+    "The confidentiality, integrity, and availability of data-at-rest are protected.",
+    "تُحمى سرية البيانات المخزّنة وسلامتها وإتاحتها."],
+  "CSF PR.DS-02": ["Data-in-transit protected", "حماية البيانات أثناء النقل",
+    "The confidentiality, integrity, and availability of data-in-transit are protected.",
+    "تُحمى سرية البيانات أثناء النقل وسلامتها وإتاحتها."],
+  "CSF PR.DS-10": ["Data-in-use protected", "حماية البيانات أثناء الاستخدام",
+    "The confidentiality, integrity, and availability of data-in-use are protected.",
+    "تُحمى سرية البيانات أثناء الاستخدام وسلامتها وإتاحتها."],
+  "CSF PR.DS-11": ["Backups created, protected and tested", "إنشاء النسخ الاحتياطية وحمايتها واختبارها",
+    "Backups of data are created, protected, maintained, and tested.",
+    "تُنشأ النسخ الاحتياطية للبيانات وتُحمى وتُصان وتُختبر."],
+  "CSF PR.PS-01": ["Configuration management practices", "ممارسات إدارة الإعدادات",
+    "Configuration management practices are established and applied.",
+    "توضع ممارسات إدارة الإعدادات وتُطبَّق."],
+  "CSF PR.PS-02": ["Software maintained commensurate with risk", "صيانة البرمجيات بما يتناسب مع المخاطر",
+    "Software is maintained, replaced, and removed commensurate with risk.",
+    "تُصان البرمجيات وتُستبدل وتُزال بما يتناسب مع المخاطر."],
+  "CSF PR.PS-04": ["Log records generated for monitoring", "إنشاء السجلات للمراقبة المستمرة",
+    "Log records are generated and made available for continuous monitoring.",
+    "تُنشأ سجلات الأحداث وتُتاح للمراقبة المستمرة."],
+  "CSF PR.PS-06": ["Secure software development practices", "ممارسات تطوير البرمجيات الآمنة",
+    "Secure software development practices are integrated, and their performance is monitored throughout the software development life cycle.",
+    "تُدمج ممارسات تطوير البرمجيات الآمنة ويُراقب أداؤها طوال دورة حياة تطوير البرمجيات."],
+  "CSF PR.IR-01": ["Networks protected from unauthorized access", "حماية الشبكات من الوصول غير المصرح به",
+    "Networks and environments are protected from unauthorized logical access and usage.",
+    "تُحمى الشبكات والبيئات من الوصول والاستخدام المنطقي غير المصرح به."],
+  "CSF PR.IR-03": ["Resilience mechanisms implemented", "تطبيق آليات المرونة",
+    "Mechanisms are implemented to achieve resilience requirements in normal and adverse situations.",
+    "تُطبَّق آليات لتحقيق متطلبات المرونة في الظروف العادية والظروف المعاكسة."],
+  "CSF DE.CM-01": ["Networks monitored for adverse events", "مراقبة الشبكات لاكتشاف الأحداث الضارة",
+    "Networks and network services are monitored to find potentially adverse events.",
+    "تُراقب الشبكات وخدماتها لاكتشاف الأحداث التي قد تكون ضارة."],
+  "CSF DE.CM-06": ["External service providers monitored", "مراقبة مزودي الخدمات الخارجيين",
+    "External service provider activities and services are monitored to find potentially adverse events.",
+    "تُراقب أنشطة وخدمات مزودي الخدمات الخارجيين لاكتشاف الأحداث التي قد تكون ضارة."],
+  "CSF DE.CM-09": ["Hardware, software and data monitored", "مراقبة الأجهزة والبرمجيات والبيانات",
+    "Computing hardware and software, runtime environments, and their data are monitored to find potentially adverse events.",
+    "تُراقب أجهزة الحوسبة وبرمجياتها وبيئات التشغيل وبياناتها لاكتشاف الأحداث التي قد تكون ضارة."],
+  "CSF DE.AE-02": ["Adverse events analyzed", "تحليل الأحداث الضارة",
+    "Potentially adverse events are analyzed to better understand associated activities.",
+    "تُحلَّل الأحداث التي قد تكون ضارة لفهم الأنشطة المرتبطة بها بشكل أفضل."],
+  "CSF DE.AE-03": ["Information correlated from multiple sources", "ربط المعلومات من مصادر متعددة",
+    "Information is correlated from multiple sources.",
+    "تُربط المعلومات من مصادر متعددة."],
+  "CSF RS.MA-01": ["Incident response plan executed", "تنفيذ خطة الاستجابة للحوادث",
+    "The incident response plan is executed in coordination with relevant third parties once an incident is declared.",
+    "تُنفَّذ خطة الاستجابة للحوادث بالتنسيق مع الأطراف الثالثة المعنية بمجرد إعلان الحادث."],
+  "CSF RS.CO-02": ["Stakeholders notified of incidents", "إخطار أصحاب المصلحة بالحوادث",
+    "Internal and external stakeholders are notified of incidents.",
+    "يُخطَر أصحاب المصلحة الداخليون والخارجيون بالحوادث."],
+  "CSF RS.AN-03": ["Incident analysis and root cause", "تحليل الحادث وتحديد السبب الجذري",
+    "Analysis is performed to establish what has taken place during an incident and the root cause of the incident.",
+    "يُجرى تحليل لتحديد ما حدث أثناء الحادث وسببه الجذري."],
+  "CSF RC.RP-01": ["Recovery portion of IR plan executed", "تنفيذ جزء التعافي من خطة الاستجابة",
+    "The recovery portion of the incident response plan is executed once initiated from the incident response process.",
+    "يُنفَّذ جزء التعافي من خطة الاستجابة للحوادث بمجرد بدئه من عملية الاستجابة."],
+  "CSF RC.RP-03": ["Backup integrity verified before restoration", "التحقق من سلامة النسخ الاحتياطية قبل الاستعادة",
+    "The integrity of backups and other restoration assets is verified before using them for restoration.",
+    "يتم التحقق من سلامة النسخ الاحتياطية وأصول الاستعادة الأخرى قبل استخدامها في الاستعادة."]
+};
+
+const DOMAINS = [
+  { key: "GOV",  en: "Governance, Risk & Compliance",          ar: "الحوكمة وإدارة المخاطر والامتثال",   icon: "⚖" },
+  { key: "IAM",  en: "Access Control & Identity Management",   ar: "التحكم في الوصول وإدارة الهوية",      icon: "🔑" },
+  { key: "NET",  en: "Network & Infrastructure Security",      ar: "أمن الشبكات والبنية التحتية",         icon: "🌐" },
+  { key: "AVM",  en: "Asset, Vulnerability & Application Security", ar: "إدارة الأصول والثغرات وأمن التطبيقات", icon: "🛠" },
+  { key: "DATA", en: "Data Protection & Encryption",           ar: "حماية البيانات والتشفير",             icon: "🔒" },
+  { key: "LOG",  en: "Logging & Security Monitoring",          ar: "التسجيل والمراقبة الأمنية",           icon: "📈" },
+  { key: "IR",   en: "Incident Response & Business Continuity", ar: "الاستجابة للحوادث واستمرارية الأعمال", icon: "🚨" },
+  { key: "VEND", en: "Vendor & Supply Chain Risk",             ar: "مخاطر الموردين وسلسلة الإمداد",        icon: "🤝" }
+];
+
+const OWNERS = {
+  CISO:   ["CISO", "رئيس أمن المعلومات (CISO)"],
+  RISK:   ["Risk & Compliance", "إدارة المخاطر والامتثال"],
+  HR:     ["Human Resources", "الموارد البشرية"],
+  IAM:    ["IAM Team", "فريق إدارة الهوية والوصول"],
+  NET:    ["Network Administration", "إدارة الشبكات"],
+  ITOPS:  ["IT Operations", "عمليات تقنية المعلومات"],
+  APPSEC: ["Application Security & Development", "أمن التطبيقات والتطوير"],
+  SOC:    ["Security Operations Center (SOC)", "مركز العمليات الأمنية (SOC)"],
+  DATA:   ["Data Governance & DBA", "حوكمة البيانات وإدارة قواعد البيانات"],
+  VENDOR: ["Procurement & Vendor Management", "المشتريات وإدارة الموردين"],
+  FAC:    ["Facilities & Physical Security", "المرافق والأمن المادي"],
+  BCM:    ["Business Continuity Management", "إدارة استمرارية الأعمال"]
+};
+
+/* r: H/M/L    u: I = Immediate (≤72h), W = 1–2 weeks, M = 1–3 months, Q = 3–6 months */
+const ITEMS = [
+/* ========================= GOV ========================= */
+{ id: "GOV-01", d: "GOV", r: "M", u: "M", o: "CISO",
+  refs: ["PCI 12.1.1", "PCI 12.1.2", "ISO A.5.1", "CSF GV.PO-01"],
+  tl: ["An approved information security policy exists, is communicated, and is reviewed at least yearly.",
+       "توجد سياسة معتمدة لأمن المعلومات، مُعمَّمة على الموظفين، وتُراجع سنويًا على الأقل."],
+  q:  ["Is there a board/management-approved information security policy, published to all staff and vendors, and when was it last reviewed?",
+       "هل توجد سياسة لأمن المعلومات معتمدة من مجلس الإدارة أو الإدارة العليا ومنشورة لجميع الموظفين والموردين؟ ومتى رُوجعت آخر مرة؟"],
+  a:  [["Obtain the current policy and verify the approval signature and date.", "الحصول على السياسة الحالية والتحقق من توقيع الاعتماد وتاريخه."],
+       ["Confirm the last review is within the past 12 months and reflects current risks (e.g., mobile banking, cloud).", "التأكد من أن آخر مراجعة تمت خلال الـ 12 شهرًا الماضية وأنها تعكس المخاطر الحالية (مثل الخدمات المصرفية عبر الهاتف والسحابة)."],
+       ["Sample 5 employees and 2 vendors to confirm they received and acknowledged the policy.", "اختيار عينة من 5 موظفين ومورّدَين للتأكد من استلامهم للسياسة وإقرارهم بها."],
+       ["Enhancement: maintain topic-specific policies (access control, cryptography, acceptable use) linked to the main policy.", "تحسين: إعداد سياسات خاصة بالموضوعات (التحكم في الوصول، التشفير، الاستخدام المقبول) مرتبطة بالسياسة الرئيسية."]],
+  j:  ["The policy is the foundation every other control is measured against. Without an approved, current policy, staff and vendors have no binding security expectations and regulators will treat the bank's program as immature.",
+       "السياسة هي الأساس الذي تُقاس عليه جميع الضوابط الأخرى. بدون سياسة معتمدة ومحدّثة لا توجد توقعات أمنية ملزمة للموظفين والموردين، وستعتبر الجهات الرقابية برنامج البنك غير ناضج."] },
+
+{ id: "GOV-02", d: "GOV", r: "H", u: "W", o: "CISO",
+  refs: ["PCI 12.1.3", "PCI 12.1.4", "ISO A.5.2", "CSF GV.RR-02"],
+  tl: ["Security responsibility is formally assigned to a CISO and roles are defined for all staff.",
+       "مسؤولية الأمن مُسندة رسميًا إلى رئيس أمن المعلومات، والأدوار محددة لجميع الموظفين."],
+  q:  ["Who is formally accountable for information security at the bank, and are security roles and responsibilities documented and acknowledged by all personnel?",
+       "من المسؤول رسميًا عن أمن المعلومات في البنك؟ وهل الأدوار والمسؤوليات الأمنية موثقة ومُقرّ بها من جميع الموظفين؟"],
+  a:  [["Review the CISO appointment letter or org chart showing reporting line to executive management/board.", "مراجعة خطاب تعيين رئيس أمن المعلومات أو الهيكل التنظيمي الذي يوضح تبعيته للإدارة التنفيذية أو مجلس الإدارة."],
+       ["Verify a RACI matrix exists for key security processes (IR, access management, vulnerability management).", "التحقق من وجود مصفوفة RACI للعمليات الأمنية الرئيسية (الاستجابة للحوادث، إدارة الوصول، إدارة الثغرات)."],
+       ["Confirm job descriptions include security responsibilities and staff sign acknowledgement.", "التأكد من أن الأوصاف الوظيفية تتضمن مسؤوليات أمنية وأن الموظفين يوقّعون على الإقرار بها."],
+       ["Enhancement: ensure the CISO is independent from IT operations to avoid conflict of interest.", "تحسين: ضمان استقلالية رئيس أمن المعلومات عن عمليات تقنية المعلومات لتجنب تعارض المصالح."]],
+  j:  ["Unclear ownership is a root cause of most control failures: when everyone is responsible, no one is. A named executive owner ensures security decisions are made, funded and escalated quickly during incidents.",
+       "عدم وضوح المسؤولية سبب جذري لمعظم إخفاقات الضوابط؛ فعندما يكون الجميع مسؤولًا لا يكون أحد مسؤولًا. وجود مسؤول تنفيذي محدد يضمن اتخاذ القرارات الأمنية وتمويلها وتصعيدها بسرعة أثناء الحوادث."] },
+
+{ id: "GOV-03", d: "GOV", r: "H", u: "M", o: "RISK",
+  refs: ["ISO 6.1.2", "CSF ID.RA-05", "PCI 12.3.1"],
+  tl: ["A repeatable cybersecurity risk assessment drives prioritization of controls.",
+       "يوجد تقييم متكرر لمخاطر الأمن السيبراني يوجّه ترتيب أولويات الضوابط."],
+  q:  ["Does the bank perform a documented, repeatable cybersecurity risk assessment, and are its results used to prioritize remediation and justify control frequencies?",
+       "هل يُجري البنك تقييمًا موثقًا وقابلًا للتكرار لمخاطر الأمن السيبراني؟ وهل تُستخدم نتائجه لترتيب أولويات المعالجة وتبرير تكرار تنفيذ الضوابط؟"],
+  a:  [["Obtain the risk methodology (likelihood × impact criteria, risk appetite) and the latest risk register.", "الحصول على منهجية المخاطر (معايير الاحتمالية × الأثر، ومستوى تقبّل المخاطر) وأحدث سجل للمخاطر."],
+       ["Verify the register covers key banking threats: ransomware, card fraud, SWIFT/payment fraud, insider threat, DDoS.", "التحقق من أن السجل يغطي التهديدات المصرفية الرئيسية: برامج الفدية، احتيال البطاقات، احتيال المدفوعات/سويفت، التهديد الداخلي، هجمات حجب الخدمة."],
+       ["Confirm targeted risk analyses exist for each PCI DSS requirement with a flexible frequency.", "التأكد من وجود تحليلات مخاطر موجهة لكل متطلب في PCI DSS يتيح مرونة في التكرار."],
+       ["Check each high risk has an owner, treatment plan and due date.", "التحقق من أن لكل خطر مرتفع مالكًا وخطة معالجة وتاريخ استحقاق."]],
+  j:  ["Banks face more threats than any budget can address at once. A structured risk assessment makes sure money goes to the risks most likely to cause financial loss, regulatory penalties or customer harm.",
+       "تواجه البنوك تهديدات تفوق قدرة أي ميزانية على معالجتها دفعة واحدة. يضمن التقييم المنهجي للمخاطر توجيه الموارد إلى المخاطر الأكثر احتمالًا للتسبب في خسائر مالية أو عقوبات تنظيمية أو ضرر للعملاء."] },
+
+{ id: "GOV-04", d: "GOV", r: "H", u: "W", o: "HR",
+  refs: ["PCI 12.6.1", "PCI 12.6.3", "PCI 12.6.3.1", "ISO A.6.3", "CSF PR.AT-01"],
+  tl: ["All staff get security awareness training on hire and yearly, including phishing and social engineering.",
+       "يتلقى جميع الموظفين تدريبًا توعويًا عند التعيين وسنويًا، يشمل التصيد الاحتيالي والهندسة الاجتماعية."],
+  q:  ["Do all employees, including branch staff and call-center agents, complete security awareness training on hire and at least annually, and does it cover phishing and social engineering?",
+       "هل يكمل جميع الموظفين، بمن فيهم موظفو الفروع ومركز الاتصال، تدريب التوعية الأمنية عند التعيين وسنويًا على الأقل؟ وهل يغطي التصيد الاحتيالي والهندسة الاجتماعية؟"],
+  a:  [["Obtain training completion records; target ≥ 95% completion within the last 12 months.", "الحصول على سجلات إتمام التدريب؛ والمستهدف إتمام 95% على الأقل خلال الـ 12 شهرًا الماضية."],
+       ["Review training content for phishing, vishing (phone fraud) and pretexting scenarios specific to banking.", "مراجعة محتوى التدريب للتأكد من تضمنه سيناريوهات التصيد عبر البريد والهاتف وانتحال الصفة الخاصة بالقطاع المصرفي."],
+       ["Review results of the last simulated phishing campaign and follow-up for repeat clickers.", "مراجعة نتائج آخر حملة تصيد محاكاة ومتابعة الموظفين الذين وقعوا فيها بشكل متكرر."],
+       ["Enhancement: role-based training for privileged admins, developers and treasury staff.", "تحسين: تدريب حسب الدور لمديري الأنظمة والمطورين وموظفي الخزينة."]],
+  j:  ["Phishing and social engineering remain the most common entry point for bank breaches and payment fraud. Trained staff are the cheapest and fastest control to reduce this risk.",
+       "لا يزال التصيد الاحتيالي والهندسة الاجتماعية نقطة الدخول الأكثر شيوعًا لاختراقات البنوك واحتيال المدفوعات. والموظفون المدربون هم أرخص وأسرع ضابط لتقليل هذا الخطر."] },
+
+{ id: "GOV-05", d: "GOV", r: "M", u: "M", o: "HR",
+  refs: ["PCI 12.7.1", "ISO A.6.1", "CSF GV.RR-04"],
+  tl: ["Staff with access to sensitive banking systems are background-screened before hire.",
+       "يخضع الموظفون الذين يصلون إلى الأنظمة المصرفية الحساسة لفحص الخلفية قبل التعيين."],
+  q:  ["Are candidates who will access cardholder data, core banking or payment systems background-checked before hire, and is screening repeated for high-risk roles?",
+       "هل يخضع المرشحون الذين سيصلون إلى بيانات حاملي البطاقات أو النظام المصرفي الأساسي أو أنظمة الدفع لفحص الخلفية قبل التعيين؟ وهل يُعاد الفحص للوظائف عالية الخطورة؟"],
+  a:  [["Review the HR screening procedure and confirm it is applied within local legal constraints.", "مراجعة إجراء الفحص لدى الموارد البشرية والتأكد من تطبيقه في حدود القانون المحلي."],
+       ["Sample 10 recent hires in IT, operations and treasury and verify completed screening before start date.", "اختيار عينة من 10 موظفين جدد في تقنية المعلومات والعمليات والخزينة والتحقق من إتمام الفحص قبل تاريخ المباشرة."],
+       ["Check that contractors and outsourced staff are screened by their employer under contract terms.", "التحقق من أن المتعاقدين والموظفين المُستعان بهم يخضعون للفحص من جهة عملهم وفق شروط العقد."]],
+  j:  ["Insider fraud is a major source of loss in banking. Screening reduces the chance of placing a person with a history of fraud in a position to manipulate transactions or steal customer data.",
+       "يُعد الاحتيال الداخلي مصدرًا رئيسيًا للخسائر في القطاع المصرفي. ويقلل فحص الخلفية من احتمال تعيين شخص لديه سجل احتيال في موقع يتيح له التلاعب بالمعاملات أو سرقة بيانات العملاء."] },
+
+/* ========================= IAM ========================= */
+{ id: "IAM-01", d: "IAM", r: "H", u: "W", o: "IAM",
+  refs: ["PCI 8.2.1", "PCI 8.2.2", "ISO A.5.16", "CSF PR.AA-01"],
+  tl: ["Every user has a unique ID; shared or generic accounts are exceptions only.",
+       "لكل مستخدم معرّف فريد؛ والحسابات المشتركة أو العامة استثناء فقط."],
+  q:  ["Does every person accessing core banking, card systems and servers use a unique, individually assigned account? Are any shared or generic accounts in use, and how are they controlled?",
+       "هل يستخدم كل شخص يصل إلى النظام المصرفي الأساسي وأنظمة البطاقات والخوادم حسابًا فريدًا مخصصًا له؟ وهل توجد حسابات مشتركة أو عامة، وكيف يتم التحكم فيها؟"],
+  a:  [["Export the user list from core banking, AD and the card management system; search for generic names (admin, teller1, test).", "استخراج قائمة المستخدمين من النظام المصرفي الأساسي ودليل Active Directory ونظام إدارة البطاقات، والبحث عن أسماء عامة (admin، teller1، test)."],
+       ["For each shared account, verify a documented business justification, approval and individual attribution (e.g., PAM check-out).", "لكل حساب مشترك، التحقق من وجود مبرر عمل موثق واعتماد وإمكانية نسب الاستخدام لشخص محدد (مثل نظام إدارة الوصول المميز)."],
+       ["Confirm HR records match accounts so every account maps to a real person.", "التأكد من تطابق سجلات الموارد البشرية مع الحسابات بحيث يرتبط كل حساب بشخص حقيقي."]],
+  j:  ["Without unique IDs, the bank cannot prove who approved a transaction or accessed customer data. This breaks accountability, makes fraud investigations impossible and fails PCI DSS outright.",
+       "بدون معرّفات فريدة لا يستطيع البنك إثبات من اعتمد معاملة أو وصل إلى بيانات العملاء، مما يُفقد المساءلة ويجعل التحقيق في الاحتيال مستحيلًا ويؤدي إلى عدم الامتثال لـ PCI DSS مباشرة."] },
+
+{ id: "IAM-02", d: "IAM", r: "H", u: "I", o: "IAM",
+  refs: ["PCI 8.4.2", "PCI 8.4.3", "ISO A.8.5", "CSF PR.AA-03"],
+  tl: ["MFA is enforced for all remote access and for all access into the card data environment.",
+       "تُفرض المصادقة متعددة العوامل على كل وصول عن بُعد وعلى كل وصول إلى بيئة بيانات البطاقات."],
+  q:  ["Is multi-factor authentication enforced for VPN/remote access, for administrators, and for all access into the cardholder data environment?",
+       "هل تُفرض المصادقة متعددة العوامل على الوصول عبر VPN أو عن بُعد، وعلى مديري الأنظمة، وعلى كل وصول إلى بيئة بيانات حامل البطاقة؟"],
+  a:  [["Attempt (with the client) a test login to VPN and a CDE jump server to observe the MFA prompt.", "إجراء محاولة دخول تجريبية (بحضور العميل) إلى VPN وخادم الوصول لبيئة البطاقات لملاحظة طلب المصادقة الثانية."],
+       ["Review MFA policy exclusions/bypass lists and require justification for each exception.", "مراجعة قوائم الاستثناءات من المصادقة متعددة العوامل والمطالبة بمبرر لكل استثناء."],
+       ["Verify vendor remote-support access also requires MFA and is enabled only when needed.", "التحقق من أن وصول الموردين للدعم عن بُعد يتطلب أيضًا مصادقة متعددة العوامل ولا يُفعَّل إلا عند الحاجة."],
+       ["Enhancement: move to phishing-resistant MFA (FIDO2/hardware keys) for privileged users.", "تحسين: الانتقال إلى مصادقة مقاومة للتصيد (FIDO2 أو مفاتيح أجهزة) للمستخدمين ذوي الصلاحيات المميزة."]],
+  j:  ["Stolen passwords are the most common way attackers get in. MFA blocks the large majority of credential-based attacks; missing MFA on remote or admin access is a direct path to a full compromise of payment systems.",
+       "كلمات المرور المسروقة هي الطريقة الأكثر شيوعًا للاختراق. تمنع المصادقة متعددة العوامل الغالبية العظمى من الهجمات المعتمدة على بيانات الاعتماد، وغيابها في الوصول البعيد أو الإداري طريق مباشر لاختراق كامل لأنظمة الدفع."] },
+
+{ id: "IAM-03", d: "IAM", r: "H", u: "W", o: "IAM",
+  refs: ["PCI 7.2.1", "PCI 7.2.2", "ISO A.5.15", "ISO A.8.2", "CSF PR.AA-05"],
+  tl: ["Access, especially privileged access, is granted by job role on a least-privilege basis.",
+       "تُمنح الصلاحيات، خاصة المميزة منها، حسب الدور الوظيفي ووفق مبدأ الحد الأدنى من الصلاحيات."],
+  q:  ["Is there a documented role-based access model for core banking and card systems, and how are privileged (admin/DBA) rights restricted and monitored?",
+       "هل يوجد نموذج موثق للوصول القائم على الأدوار في النظام المصرفي الأساسي وأنظمة البطاقات؟ وكيف تُقيَّد الصلاحيات المميزة (مدير النظام/مدير قاعدة البيانات) وتُراقَب؟"],
+  a:  [["Obtain the role matrix (e.g., teller, branch manager, back office, DBA) and compare it to actual assigned permissions.", "الحصول على مصفوفة الأدوار (مثل الصراف، مدير الفرع، العمليات المساندة، مدير قاعدة البيانات) ومقارنتها بالصلاحيات الفعلية الممنوحة."],
+       ["Count Domain Admin / root / DBA accounts and validate each one is justified.", "حصر حسابات Domain Admin وroot ومديري قواعد البيانات والتحقق من وجود مبرر لكل منها."],
+       ["Verify privileged sessions go through a PAM solution with recording.", "التحقق من مرور الجلسات المميزة عبر حل لإدارة الوصول المميز مع تسجيلها."]],
+  j:  ["Excessive privileges turn a single compromised account into a bank-wide breach. Least privilege limits what an attacker or malicious insider can do and how much money or data they can reach.",
+       "تحوّل الصلاحيات الزائدة اختراق حساب واحد إلى اختراق على مستوى البنك. ويحد مبدأ الحد الأدنى من الصلاحيات مما يستطيع المهاجم أو الموظف الخبيث فعله ومن حجم الأموال أو البيانات التي يصل إليها."] },
+
+{ id: "IAM-04", d: "IAM", r: "M", u: "M", o: "IAM",
+  refs: ["PCI 7.2.4", "ISO A.5.18", "CSF PR.AA-05"],
+  tl: ["All user accounts and privileges, including vendor accounts, are reviewed at least every six months.",
+       "تتم مراجعة جميع حسابات المستخدمين وصلاحياتهم، بما فيها حسابات الموردين، كل ستة أشهر على الأقل."],
+  q:  ["How often are user accounts and their privileges reviewed and re-certified by business owners, and can you show evidence of the last review?",
+       "كم مرة تتم مراجعة حسابات المستخدمين وصلاحياتهم وإعادة اعتمادها من مالكي الأعمال؟ وهل يمكنكم تقديم دليل على آخر مراجعة؟"],
+  a:  [["Request the last two access review reports for core banking and the CDE.", "طلب آخر تقريرين لمراجعة الوصول في النظام المصرفي الأساسي وبيئة بيانات البطاقات."],
+       ["Verify the interval between reviews is ≤ 6 months and that managers (not IT) signed off.", "التحقق من أن الفترة بين المراجعات لا تتجاوز 6 أشهر وأن المديرين (وليس تقنية المعلومات) هم من اعتمدوها."],
+       ["Confirm revocations identified in the review were actually executed.", "التأكد من تنفيذ عمليات الإلغاء التي حددتها المراجعة فعليًا."]],
+  j:  ["Access accumulates as employees change roles (privilege creep). Periodic reviews catch excess and orphaned access before it is abused.",
+       "تتراكم الصلاحيات مع تنقّل الموظفين بين الأدوار. وتكشف المراجعات الدورية الصلاحيات الزائدة واليتيمة قبل إساءة استخدامها."] },
+
+{ id: "IAM-05", d: "IAM", r: "H", u: "I", o: "IAM",
+  refs: ["PCI 8.2.5", "PCI 8.2.6", "ISO A.5.18", "CSF PR.AA-01"],
+  tl: ["Leavers lose access immediately and inactive accounts are disabled within 90 days.",
+       "يُلغى وصول المغادرين فورًا وتُعطَّل الحسابات غير النشطة خلال 90 يومًا."],
+  q:  ["When an employee or contractor leaves, how quickly is their access revoked across all systems, and how are accounts inactive for 90+ days handled?",
+       "عند مغادرة موظف أو متعاقد، ما مدى سرعة إلغاء وصوله إلى جميع الأنظمة؟ وكيف يتم التعامل مع الحسابات غير النشطة لأكثر من 90 يومًا؟"],
+  a:  [["Compare the HR leavers list (last 3 months) against active accounts in AD, core banking and VPN.", "مقارنة قائمة المغادرين لدى الموارد البشرية (آخر 3 أشهر) مع الحسابات النشطة في Active Directory والنظام المصرفي الأساسي وVPN."],
+       ["Run a last-logon report and identify accounts inactive > 90 days.", "تشغيل تقرير آخر تسجيل دخول وتحديد الحسابات غير النشطة لأكثر من 90 يومًا."],
+       ["Verify an automated HR-to-IAM deprovisioning workflow exists.", "التحقق من وجود سير عمل مؤتمت لإلغاء الصلاحيات يربط الموارد البشرية بنظام إدارة الهوية."]],
+  j:  ["Active accounts of former staff are a well-known route for fraud and data theft, and dormant accounts are attractive targets because no one notices their misuse.",
+       "الحسابات النشطة للموظفين السابقين طريق معروف للاحتيال وسرقة البيانات، والحسابات الخاملة أهداف جذابة لأن أحدًا لا يلاحظ إساءة استخدامها."] },
+
+{ id: "IAM-06", d: "IAM", r: "M", u: "W", o: "IAM",
+  refs: ["PCI 8.3.4", "PCI 8.3.6", "ISO A.5.17", "CSF PR.AA-03"],
+  tl: ["Passwords are at least 12 characters and accounts lock after ≤ 10 failed attempts for ≥ 30 minutes.",
+       "كلمات المرور لا تقل عن 12 حرفًا وتُقفل الحسابات بعد 10 محاولات فاشلة كحد أقصى لمدة 30 دقيقة على الأقل."],
+  q:  ["What are the password length/complexity and account-lockout settings on core banking, AD and CDE systems?",
+       "ما إعدادات طول كلمات المرور وتعقيدها وقفل الحسابات في النظام المصرفي الأساسي وActive Directory وأنظمة بيئة البطاقات؟"],
+  a:  [["Review AD Group Policy and application settings: minimum length ≥ 12, alphanumeric required.", "مراجعة سياسة المجموعة في Active Directory وإعدادات التطبيقات: الحد الأدنى للطول 12 حرفًا على الأقل مع اشتراط الحروف والأرقام."],
+       ["Confirm lockout threshold ≤ 10 attempts and lockout duration ≥ 30 minutes (or until identity verified).", "التأكد من أن حد القفل لا يتجاوز 10 محاولات ومدته لا تقل عن 30 دقيقة (أو حتى التحقق من الهوية)."],
+       ["Check legacy systems that cannot support 12 characters use at least 8 and are on a remediation plan.", "التحقق من أن الأنظمة القديمة التي لا تدعم 12 حرفًا تستخدم 8 أحرف على الأقل وأنها مدرجة في خطة معالجة."]],
+  j:  ["Short passwords and unlimited login attempts allow brute-force and password-spraying attacks to succeed quickly against internet-facing and internal banking systems.",
+       "تسمح كلمات المرور القصيرة ومحاولات الدخول غير المحدودة بنجاح هجمات التخمين ورش كلمات المرور بسرعة ضد الأنظمة المصرفية الداخلية والمتاحة عبر الإنترنت."] },
+
+{ id: "IAM-07", d: "IAM", r: "H", u: "W", o: "RISK",
+  refs: ["ISO A.5.3", "CSF PR.AA-05"],
+  tl: ["High-risk transactions require maker-checker approval and conflicting duties are separated.",
+       "تتطلب المعاملات عالية الخطورة اعتمادًا مزدوجًا (منشئ ومراجع) ويتم الفصل بين المهام المتعارضة."],
+  q:  ["For high-value transfers, payment releases and changes to customer limits, does the system enforce dual control so that the same user cannot both create and approve?",
+       "بالنسبة للتحويلات عالية القيمة وإطلاق المدفوعات وتعديل حدود العملاء، هل يفرض النظام الرقابة المزدوجة بحيث لا يستطيع المستخدم نفسه الإنشاء والاعتماد معًا؟"],
+  a:  [["Identify the SoD conflict rules in core banking and payment systems (e.g., create beneficiary vs. approve payment).", "تحديد قواعد تعارض المهام في النظام المصرفي الأساسي وأنظمة الدفع (مثل إنشاء مستفيد مقابل اعتماد الدفع)."],
+       ["Test: attempt to approve a transaction created by the same user in a test environment.", "اختبار: محاولة اعتماد معاملة أنشأها المستخدم نفسه في بيئة اختبار."],
+       ["Run an SoD conflict report on current role assignments and remediate conflicts.", "تشغيل تقرير تعارض المهام على الأدوار الحالية ومعالجة التعارضات."],
+       ["Verify developers have no write access to production.", "التحقق من عدم امتلاك المطورين صلاحية الكتابة على بيئة الإنتاج."]],
+  j:  ["Separation of duties is the core anti-fraud control in banking. Without it, a single insider or a single stolen account can move money without anyone noticing.",
+       "الفصل بين المهام هو الضابط الأساسي لمكافحة الاحتيال في البنوك. وبدونه يستطيع موظف واحد أو حساب مسروق واحد تحويل الأموال دون أن يلاحظ أحد."] },
+
+{ id: "IAM-08", d: "IAM", r: "M", u: "M", o: "FAC",
+  refs: ["PCI 9.2.1", "ISO A.7.2", "CSF PR.AA-06"],
+  tl: ["Physical access to data centers, server rooms and card-production areas is restricted and logged.",
+       "يُقيَّد الوصول المادي إلى مراكز البيانات وغرف الخوادم ومناطق إنتاج البطاقات ويُسجَّل."],
+  q:  ["How is physical entry to the data center, branch server rooms and card personalization area controlled, and who reviews the access logs?",
+       "كيف يتم التحكم في الدخول المادي إلى مركز البيانات وغرف الخوادم في الفروع ومنطقة إصدار البطاقات؟ ومن يراجع سجلات الدخول؟"],
+  a:  [["Walk through or review evidence of badge readers, CCTV and visitor logs at the data center.", "معاينة أو مراجعة أدلة على قارئات البطاقات وكاميرات المراقبة وسجلات الزوار في مركز البيانات."],
+       ["Compare the badge access list for the server room to authorized staff.", "مقارنة قائمة الوصول بالبطاقات لغرفة الخوادم مع الموظفين المصرح لهم."],
+       ["Verify visitors are escorted and badges are returned/deactivated.", "التحقق من مرافقة الزوار وإعادة بطاقاتهم أو تعطيلها."]],
+  j:  ["Physical access bypasses most logical controls: an intruder in the server room can plug in devices, steal backup media or tamper with ATMs and HSMs.",
+       "يتجاوز الوصول المادي معظم الضوابط المنطقية؛ فالمتسلل إلى غرفة الخوادم يستطيع توصيل أجهزة أو سرقة وسائط النسخ الاحتياطي أو العبث بأجهزة الصراف الآلي ووحدات أمن الأجهزة."] },
+
+/* ========================= NET ========================= */
+{ id: "NET-01", d: "NET", r: "H", u: "W", o: "NET",
+  refs: ["PCI 1.4.1", "PCI 1.2.7", "ISO A.8.20", "CSF PR.IR-01"],
+  tl: ["Firewalls separate trusted and untrusted networks and rulesets are reviewed every six months.",
+       "تفصل جدران الحماية بين الشبكات الموثوقة وغير الموثوقة وتُراجع قواعدها كل ستة أشهر."],
+  q:  ["Are firewalls or other network security controls in place between the internet/partner networks and internal networks, and when were the rulesets last reviewed?",
+       "هل توجد جدران حماية أو ضوابط أمن شبكة أخرى بين الإنترنت/شبكات الشركاء والشبكات الداخلية؟ ومتى رُوجعت القواعد آخر مرة؟"],
+  a:  [["Review the network diagram and confirm an NSC exists at every internet, partner and DMZ boundary.", "مراجعة مخطط الشبكة والتأكد من وجود ضابط أمن شبكة عند كل حد مع الإنترنت والشركاء والمنطقة منزوعة السلاح (DMZ)."],
+       ["Obtain the last two ruleset review records; verify interval ≤ 6 months.", "الحصول على سجلي آخر مراجعتين للقواعد والتحقق من أن الفترة بينهما لا تتجاوز 6 أشهر."],
+       ["Look for 'any-any' rules, unused rules and rules without a business owner/ticket.", "البحث عن قواعد any-any والقواعد غير المستخدمة والقواعد التي ليس لها مالك عمل أو طلب تغيير."]],
+  j:  ["The perimeter is the first barrier against internet attacks. Unreviewed rules accumulate over time and quietly open paths into the bank's internal network.",
+       "المحيط هو الحاجز الأول أمام هجمات الإنترنت. والقواعد غير المراجعة تتراكم مع الوقت وتفتح بصمت مسارات إلى الشبكة الداخلية للبنك."] },
+
+{ id: "NET-02", d: "NET", r: "H", u: "M", o: "NET",
+  refs: ["PCI 1.3.1", "PCI 1.3.2", "ISO A.8.22", "CSF PR.IR-01"],
+  tl: ["The card data environment, core banking and payment systems are segmented from the corporate network.",
+       "بيئة بيانات البطاقات والنظام المصرفي الأساسي وأنظمة الدفع مفصولة عن الشبكة المؤسسية."],
+  q:  ["Is the cardholder data environment (and core banking / SWIFT zone) segmented from the general office network, with inbound and outbound traffic restricted to only what is needed?",
+       "هل بيئة بيانات حامل البطاقة (ومنطقة النظام المصرفي الأساسي/سويفت) مفصولة عن شبكة المكاتب العامة، مع تقييد حركة المرور الواردة والصادرة على الضروري فقط؟"],
+  a:  [["Review VLAN/zone design and ACLs between user, server, CDE and payment zones.", "مراجعة تصميم الشبكات الافتراضية والمناطق وقوائم التحكم في الوصول بين مناطق المستخدمين والخوادم وبيئة البطاقات والمدفوعات."],
+       ["Confirm a default-deny rule exists inbound and outbound for the CDE.", "التأكد من وجود قاعدة رفض افتراضي للحركة الواردة والصادرة لبيئة البطاقات."],
+       ["Request the latest segmentation penetration test results.", "طلب أحدث نتائج اختبار الاختراق الخاص بفعالية الفصل."]],
+  j:  ["A flat network lets an attacker who phishes one branch PC reach the card and payment systems. Segmentation contains breaches and also reduces PCI DSS scope and cost.",
+       "تسمح الشبكة غير المقسّمة للمهاجم الذي يخترق جهاز فرع واحد بالوصول إلى أنظمة البطاقات والمدفوعات. ويحتوي الفصل الاختراقات ويقلل أيضًا نطاق PCI DSS وتكلفته."] },
+
+{ id: "NET-03", d: "NET", r: "H", u: "W", o: "SOC",
+  refs: ["PCI 11.5.1", "ISO A.8.16", "CSF DE.CM-01"],
+  tl: ["IDS/IPS monitors traffic at the CDE perimeter and critical network points.",
+       "تراقب أنظمة كشف ومنع التسلل حركة المرور عند محيط بيئة البطاقات والنقاط الحرجة في الشبكة."],
+  q:  ["Are intrusion detection/prevention systems deployed at the CDE perimeter and critical points, are signatures current, and who responds to the alerts?",
+       "هل أنظمة كشف ومنع التسلل منشورة عند محيط بيئة البطاقات والنقاط الحرجة؟ وهل التواقيع محدّثة؟ ومن يستجيب للتنبيهات؟"],
+  a:  [["Verify IDS/IPS sensor placement on the network diagram.", "التحقق من مواقع مستشعرات كشف ومنع التسلل على مخطط الشبكة."],
+       ["Check the signature update date and that alerts forward to the SIEM/SOC.", "التحقق من تاريخ تحديث التواقيع وأن التنبيهات تُرسل إلى نظام SIEM ومركز العمليات الأمنية."],
+       ["Sample 3 recent high-severity alerts and trace how they were handled.", "اختيار عينة من 3 تنبيهات حديثة عالية الخطورة وتتبع كيفية التعامل معها."]],
+  j:  ["Prevention eventually fails; detection determines whether an intrusion is stopped in hours or discovered months later after the data is gone.",
+       "تفشل الوقاية في النهاية، والكشف هو ما يحدد ما إذا كان الاختراق سيُوقف خلال ساعات أو يُكتشف بعد أشهر من سرقة البيانات."] },
+
+{ id: "NET-04", d: "NET", r: "H", u: "W", o: "ITOPS",
+  refs: ["PCI 2.2.1", "PCI 2.2.2", "ISO A.8.9", "CSF PR.PS-01"],
+  tl: ["Systems are built from hardening standards and vendor default passwords are changed or disabled.",
+       "تُبنى الأنظمة وفق معايير تحصين وتُغيَّر كلمات المرور الافتراضية للمورّد أو تُعطَّل."],
+  q:  ["Do you have secure configuration (hardening) standards for servers, network devices, ATMs and databases, and are vendor default accounts changed or disabled?",
+       "هل لديكم معايير إعداد آمن (تحصين) للخوادم وأجهزة الشبكة وأجهزة الصراف الآلي وقواعد البيانات؟ وهل يتم تغيير الحسابات الافتراضية للمورّد أو تعطيلها؟"],
+  a:  [["Obtain hardening standards and check alignment to an industry benchmark (e.g., CIS Benchmarks).", "الحصول على معايير التحصين والتحقق من توافقها مع مرجع صناعي (مثل CIS Benchmarks)."],
+       ["Run or review a configuration compliance scan on a sample of servers.", "تشغيل أو مراجعة فحص امتثال الإعدادات على عينة من الخوادم."],
+       ["Test a sample of network devices and ATMs for default credentials.", "اختبار عينة من أجهزة الشبكة وأجهزة الصراف الآلي للتحقق من عدم وجود بيانات اعتماد افتراضية."]],
+  j:  ["Default passwords and insecure defaults are published online and are the first thing attackers try; misconfiguration is one of the leading causes of breaches.",
+       "كلمات المرور والإعدادات الافتراضية منشورة على الإنترنت وهي أول ما يجربه المهاجمون؛ وسوء الإعداد من الأسباب الرئيسية للاختراقات."] },
+
+{ id: "NET-05", d: "NET", r: "H", u: "I", o: "APPSEC",
+  refs: ["PCI 6.4.2", "ISO A.8.26", "CSF PR.IR-01"],
+  tl: ["Internet and mobile banking web front-ends are protected by an automated solution such as a WAF.",
+       "واجهات الخدمات المصرفية عبر الإنترنت والهاتف محمية بحل آلي مثل جدار حماية تطبيقات الويب."],
+  q:  ["Are the internet banking portal, mobile banking APIs and other public-facing web applications protected by a WAF (or equivalent) in blocking mode?",
+       "هل بوابة الخدمات المصرفية عبر الإنترنت وواجهات برمجة تطبيقات الهاتف وتطبيقات الويب العامة الأخرى محمية بجدار حماية تطبيقات الويب (أو ما يعادله) في وضع الحظر؟"],
+  a:  [["List all public-facing web apps and APIs and confirm each is behind the WAF.", "حصر جميع تطبيقات الويب وواجهات البرمجة العامة والتأكد من أن كلًا منها خلف جدار الحماية."],
+       ["Confirm the WAF is in prevention (blocking) mode, not detection-only.", "التأكد من أن جدار الحماية يعمل في وضع المنع (الحظر) وليس الكشف فقط."],
+       ["Verify WAF logs feed the SIEM and alerts are reviewed.", "التحقق من أن سجلات جدار الحماية تُرسل إلى نظام SIEM وأن التنبيهات تُراجع."]],
+  j:  ["Online banking is the bank's most exposed attack surface. Web attacks such as injection and credential stuffing directly threaten customer accounts and funds.",
+       "الخدمات المصرفية عبر الإنترنت هي أكثر أسطح الهجوم تعرضًا في البنك. وتهدد هجمات الويب مثل الحقن وحشو بيانات الاعتماد حسابات العملاء وأموالهم مباشرة."] },
+
+/* ========================= AVM ========================= */
+{ id: "AVM-01", d: "AVM", r: "M", u: "M", o: "ITOPS",
+  refs: ["PCI 12.5.1", "ISO A.5.9", "CSF ID.AM-01", "CSF ID.AM-02"],
+  tl: ["A current inventory of hardware, software and in-scope systems is maintained with owners.",
+       "يُحافَظ على جرد محدّث للأجهزة والبرمجيات والأنظمة ضمن النطاق مع تحديد مالكيها."],
+  q:  ["Do you maintain an up-to-date inventory of all hardware and software (including ATMs, POS terminals and cloud services), with an owner and function for each?",
+       "هل تحتفظون بجرد محدّث لجميع الأجهزة والبرمجيات (بما فيها أجهزة الصراف الآلي ونقاط البيع والخدمات السحابية) مع تحديد المالك والوظيفة لكل منها؟"],
+  a:  [["Obtain the CMDB/asset inventory export and check last-updated dates.", "الحصول على مستخرج قاعدة بيانات إدارة الإعدادات (CMDB) أو جرد الأصول والتحقق من تواريخ آخر تحديث."],
+       ["Compare a network discovery scan against the inventory to find unmanaged devices.", "مقارنة نتائج فحص اكتشاف الشبكة مع الجرد لاكتشاف الأجهزة غير المُدارة."],
+       ["Verify in-scope PCI components are flagged with their function.", "التحقق من تمييز مكونات نطاق PCI مع وظيفة كل منها."]],
+  j:  ["You cannot protect, patch or monitor what you don't know exists. Unknown assets are typically unpatched and become easy entry points.",
+       "لا يمكن حماية أو تحديث أو مراقبة ما لا تعرف بوجوده. والأصول غير المعروفة غالبًا ما تكون غير محدّثة وتصبح نقاط دخول سهلة."] },
+
+{ id: "AVM-02", d: "AVM", r: "H", u: "I", o: "ITOPS",
+  refs: ["PCI 6.3.3", "ISO A.8.8", "CSF ID.RA-01", "CSF PR.PS-02"],
+  tl: ["Security patches are applied on a risk basis; critical patches within one month of release.",
+       "تُطبَّق التحديثات الأمنية بناءً على المخاطر؛ والحرجة خلال شهر من صدورها."],
+  q:  ["What is your patching SLA for critical and high vulnerabilities, and what percentage of systems are currently missing critical patches older than 30 days?",
+       "ما مستوى الخدمة المعتمد لتطبيق التحديثات للثغرات الحرجة والعالية؟ وما نسبة الأنظمة التي تفتقد حاليًا تحديثات حرجة مضى عليها أكثر من 30 يومًا؟"],
+  a:  [["Obtain the patch management policy and SLA (critical ≤ 30 days).", "الحصول على سياسة إدارة التحديثات ومستوى الخدمة (الحرجة خلال 30 يومًا كحد أقصى)."],
+       ["Review the patch compliance report for servers, workstations and ATMs.", "مراجعة تقرير امتثال التحديثات للخوادم ومحطات العمل وأجهزة الصراف الآلي."],
+       ["Identify end-of-life systems (e.g., unsupported OS on ATMs) and confirm compensating controls or a replacement plan.", "تحديد الأنظمة المنتهي دعمها (مثل أنظمة التشغيل غير المدعومة في أجهزة الصراف) والتأكد من وجود ضوابط تعويضية أو خطة استبدال."]],
+  j:  ["Most successful attacks exploit known vulnerabilities for which a patch already exists. Ransomware groups weaponize critical vulnerabilities within days of disclosure.",
+       "تستغل معظم الهجمات الناجحة ثغرات معروفة صدرت لها تحديثات بالفعل، وتستغل مجموعات برامج الفدية الثغرات الحرجة خلال أيام من الإعلان عنها."] },
+
+{ id: "AVM-03", d: "AVM", r: "H", u: "W", o: "SOC",
+  refs: ["PCI 11.3.1", "PCI 11.3.2", "ISO A.8.8", "CSF ID.RA-01"],
+  tl: ["Internal scans and external ASV scans run at least quarterly, with critical findings fixed and rescanned.",
+       "تُجرى فحوصات الثغرات الداخلية والخارجية (عبر مزود معتمد) كل ربع سنة على الأقل، مع معالجة النتائج الحرجة وإعادة الفحص."],
+  q:  ["Are internal vulnerability scans and external scans by a PCI-approved scanning vendor performed at least quarterly, and are high/critical findings remediated and rescanned?",
+       "هل تُجرى فحوصات الثغرات الداخلية والفحوصات الخارجية بواسطة مزود فحص معتمد من PCI كل ربع سنة على الأقل؟ وهل تُعالج النتائج العالية والحرجة ويُعاد فحصها؟"],
+  a:  [["Request the last four quarters of internal scan reports and ASV passing reports.", "طلب تقارير الفحص الداخلي لآخر أربعة أرباع وتقارير النجاح من مزود الفحص المعتمد."],
+       ["Verify rescans show critical/high findings closed.", "التحقق من أن إعادة الفحص تُظهر إغلاق النتائج الحرجة والعالية."],
+       ["Confirm authenticated scanning is used for internal scans.", "التأكد من استخدام الفحص المُصادَق (بصلاحيات دخول) في الفحوصات الداخلية."]],
+  j:  ["Regular scanning finds new weaknesses before attackers do. Missing quarterly ASV passes is a direct PCI DSS failure that can lead to fines from card brands.",
+       "يكشف الفحص المنتظم نقاط الضعف الجديدة قبل المهاجمين. وعدم اجتياز فحوصات المزود المعتمد ربع السنوية إخفاق مباشر في PCI DSS قد يؤدي إلى غرامات من شركات البطاقات."] },
+
+{ id: "AVM-04", d: "AVM", r: "M", u: "M", o: "CISO",
+  refs: ["PCI 11.4.2", "PCI 11.4.3", "ISO A.8.29", "CSF ID.IM-02"],
+  tl: ["Internal and external penetration tests run yearly and after significant changes.",
+       "تُجرى اختبارات اختراق داخلية وخارجية سنويًا وبعد التغييرات الجوهرية."],
+  q:  ["When were the last internal and external penetration tests, who performed them, and have the exploitable findings been fixed?",
+       "متى أُجريت آخر اختبارات اختراق داخلية وخارجية؟ ومن أجراها؟ وهل عولجت النتائج القابلة للاستغلال؟"],
+  a:  [["Obtain the last pen test reports and confirm they are within 12 months.", "الحصول على تقارير آخر اختبارات الاختراق والتأكد من أنها خلال الـ 12 شهرًا الماضية."],
+       ["Verify testers are qualified and organizationally independent.", "التحقق من تأهيل منفذي الاختبار واستقلاليتهم التنظيمية."],
+       ["Track remediation status of each exploitable finding and verify retest evidence.", "متابعة حالة معالجة كل نتيجة قابلة للاستغلال والتحقق من أدلة إعادة الاختبار."],
+       ["Confirm a pen test was performed after the last major change (e.g., new mobile app release).", "التأكد من إجراء اختبار اختراق بعد آخر تغيير جوهري (مثل إطلاق تطبيق هاتف جديد)."]],
+  j:  ["Pen tests show how vulnerabilities chain together into a real attack path, which scanners alone cannot. They validate that controls actually work against a skilled attacker.",
+       "تُظهر اختبارات الاختراق كيف تترابط الثغرات لتشكل مسار هجوم حقيقيًا، وهو ما لا تكشفه أدوات الفحص وحدها، وتؤكد فعالية الضوابط أمام مهاجم ماهر."] },
+
+{ id: "AVM-05", d: "AVM", r: "H", u: "W", o: "ITOPS",
+  refs: ["PCI 5.2.1", "PCI 5.3.1", "ISO A.8.7", "CSF DE.CM-09"],
+  tl: ["Anti-malware/EDR is deployed on all at-risk systems and updates automatically.",
+       "حلول مكافحة البرمجيات الخبيثة/EDR منشورة على جميع الأنظمة المعرّضة وتُحدَّث تلقائيًا."],
+  q:  ["Is anti-malware or EDR deployed on all workstations, servers and ATMs, kept current automatically, and can users disable it?",
+       "هل حلول مكافحة البرمجيات الخبيثة أو EDR منشورة على جميع محطات العمل والخوادم وأجهزة الصراف الآلي، وتُحدَّث تلقائيًا؟ وهل يستطيع المستخدمون تعطيلها؟"],
+  a:  [["Compare the EDR console device count against the asset inventory to find gaps.", "مقارنة عدد الأجهزة في لوحة EDR مع جرد الأصول لاكتشاف الفجوات."],
+       ["Verify definition/engine updates are automatic and current.", "التحقق من أن تحديثات التعريفات والمحرك تلقائية وحديثة."],
+       ["Confirm tamper protection prevents users from disabling the agent.", "التأكد من أن الحماية من العبث تمنع المستخدمين من تعطيل البرنامج."],
+       ["For systems excluded as 'not at risk', obtain the periodic evaluation.", "للأنظمة المستثناة على أنها غير معرّضة، الحصول على التقييم الدوري الخاص بها."]],
+  j:  ["Malware, especially ransomware and ATM jackpotting malware, is a primary threat to banks. Gaps in coverage give attackers a foothold that goes undetected.",
+       "البرمجيات الخبيثة، وخاصة برامج الفدية وبرمجيات سرقة أجهزة الصراف الآلي، تهديد رئيسي للبنوك. والفجوات في التغطية تمنح المهاجمين موطئ قدم دون اكتشاف."] },
+
+{ id: "AVM-06", d: "AVM", r: "M", u: "M", o: "APPSEC",
+  refs: ["PCI 6.2.1", "PCI 6.2.4", "ISO A.8.25", "ISO A.8.28", "CSF PR.PS-06"],
+  tl: ["In-house banking software follows a secure SDLC with secure coding and security testing.",
+       "تتبع البرمجيات المصرفية المطورة داخليًا دورة تطوير آمنة مع برمجة آمنة واختبار أمني."],
+  q:  ["For software developed in-house or customized (mobile app, internet banking, integrations), is there a secure development process with code review and security testing before release?",
+       "بالنسبة للبرمجيات المطورة داخليًا أو المخصصة (تطبيق الهاتف، الخدمات المصرفية عبر الإنترنت، التكاملات)، هل توجد عملية تطوير آمن تتضمن مراجعة الشيفرة والاختبار الأمني قبل الإطلاق؟"],
+  a:  [["Review the SDLC procedure for security gates (threat modeling, code review, SAST/DAST).", "مراجعة إجراء دورة حياة التطوير للتأكد من وجود بوابات أمنية (نمذجة التهديدات، مراجعة الشيفرة، الفحص الثابت والديناميكي)."],
+       ["Sample 3 recent releases and verify code review and security test evidence.", "اختيار عينة من 3 إصدارات حديثة والتحقق من أدلة مراجعة الشيفرة والاختبار الأمني."],
+       ["Confirm developers receive annual secure-coding training (e.g., OWASP Top 10).", "التأكد من حصول المطورين على تدريب سنوي على البرمجة الآمنة (مثل OWASP Top 10)."]],
+  j:  ["Fixing a flaw before release costs far less than after a breach. Vulnerable banking apps expose customer accounts directly to the internet.",
+       "تكلفة إصلاح الخلل قبل الإطلاق أقل بكثير من تكلفته بعد الاختراق. والتطبيقات المصرفية الضعيفة تعرّض حسابات العملاء مباشرة للإنترنت."] },
+
+/* ========================= DATA ========================= */
+{ id: "DATA-01", d: "DATA", r: "H", u: "I", o: "DATA",
+  refs: ["PCI 3.5.1", "ISO A.8.24", "CSF PR.DS-01"],
+  tl: ["Card numbers (PAN) are unreadable wherever stored: encrypted, tokenized, truncated or hashed.",
+       "أرقام البطاقات (PAN) غير مقروءة أينما خُزّنت: مشفّرة أو مرمّزة أو مقتطعة أو مجزأة."],
+  q:  ["Wherever card numbers are stored (databases, files, logs, backups), are they rendered unreadable, and by which method?",
+       "أينما خُزّنت أرقام البطاقات (قواعد البيانات، الملفات، السجلات، النسخ الاحتياطية)، هل هي غير مقروءة؟ وبأي طريقة؟"],
+  a:  [["Review the data flow diagram to identify every PAN storage location.", "مراجعة مخطط تدفق البيانات لتحديد كل موقع يُخزَّن فيه رقم البطاقة."],
+       ["Inspect a sample database table and backup to confirm PAN is not in clear text.", "فحص عينة من جداول قواعد البيانات والنسخ الاحتياطية للتأكد من أن رقم البطاقة غير مخزّن كنص واضح."],
+       ["Run a data-discovery scan for clear-text PAN on file shares and logs.", "تشغيل فحص لاكتشاف أرقام البطاقات غير المشفرة على مجلدات المشاركة والسجلات."]],
+  j:  ["Clear-text card numbers are the primary target of card-data theft. Unreadable PAN means stolen data is useless to attackers and greatly reduces breach impact and fines.",
+       "أرقام البطاقات غير المشفرة هي الهدف الأساسي لسرقة بيانات البطاقات. وجعلها غير مقروءة يعني أن البيانات المسروقة عديمة الفائدة للمهاجمين ويقلل كثيرًا من أثر الاختراق والغرامات."] },
+
+{ id: "DATA-02", d: "DATA", r: "H", u: "I", o: "DATA",
+  refs: ["PCI 3.3.1", "ISO A.8.10", "CSF PR.DS-01"],
+  tl: ["Sensitive authentication data (CVV, PIN, full track) is never stored after authorization.",
+       "لا تُخزَّن بيانات المصادقة الحساسة (رمز CVV، الرقم السري، بيانات الشريط الكاملة) بعد التفويض أبدًا."],
+  q:  ["Can you confirm that CVV2, PIN/PIN blocks and full magnetic-stripe/chip data are never retained after authorization, including in logs and debug files?",
+       "هل يمكنكم تأكيد عدم الاحتفاظ برمز CVV2 والرقم السري/كتل الرقم السري وبيانات الشريط المغناطيسي/الشريحة الكاملة بعد التفويض، بما في ذلك في السجلات وملفات التصحيح؟"],
+  a:  [["Review the authorization flow and confirm SAD is purged immediately after authorization.", "مراجعة مسار التفويض والتأكد من حذف بيانات المصادقة الحساسة فور إتمامه."],
+       ["Search application logs, debug traces and call-center recordings for SAD.", "البحث عن بيانات المصادقة الحساسة في سجلات التطبيقات وملفات التتبع وتسجيلات مركز الاتصال."],
+       ["Verify call-center IVR or pause-and-resume prevents CVV capture in recordings.", "التحقق من أن نظام الرد الآلي أو خاصية الإيقاف والاستئناف يمنع تسجيل رمز CVV في مكالمات مركز الاتصال."]],
+  j:  ["Stored SAD lets criminals create counterfeit cards and commit card-not-present fraud. It is prohibited even if encrypted, and storing it is one of the most serious PCI violations.",
+       "تمكّن بيانات المصادقة الحساسة المخزنة المجرمين من تزوير البطاقات وارتكاب احتيال الدفع دون وجود البطاقة. ويُحظر تخزينها حتى لو كانت مشفرة، ويُعد ذلك من أخطر مخالفات PCI."] },
+
+{ id: "DATA-03", d: "DATA", r: "M", u: "W", o: "APPSEC",
+  refs: ["PCI 3.4.1", "ISO A.8.11", "CSF PR.DS-10"],
+  tl: ["Card numbers are masked on screens and reports; full PAN only for roles with a business need.",
+       "تُخفى أرقام البطاقات على الشاشات والتقارير؛ ولا يُعرض الرقم الكامل إلا للأدوار التي تحتاجه للعمل."],
+  q:  ["When staff view card numbers in branch, call-center and back-office applications, are they masked (at most first six/eight and last four digits), and who can see the full number?",
+       "عندما يطّلع الموظفون على أرقام البطاقات في تطبيقات الفروع ومركز الاتصال والعمليات المساندة، هل تكون مخفية (بحد أقصى أول ستة/ثمانية وآخر أربعة أرقام)؟ ومن يستطيع رؤية الرقم الكامل؟"],
+  a:  [["Observe card-display screens in the call-center and branch applications.", "معاينة شاشات عرض البطاقات في تطبيقات مركز الاتصال والفروع."],
+       ["Obtain the list of roles authorized to view full PAN and validate business need.", "الحصول على قائمة الأدوار المصرح لها برؤية الرقم الكامل والتحقق من حاجة العمل."],
+       ["Check printed reports and exports for unmasked PAN.", "التحقق من خلو التقارير المطبوعة والملفات المستخرجة من أرقام بطاقات غير مخفية."]],
+  j:  ["Masking limits insider exposure: staff who only need to identify a card cannot copy full numbers for fraud.",
+       "يحد إخفاء البيانات من التعرض الداخلي؛ فالموظفون الذين يحتاجون فقط إلى تمييز البطاقة لا يستطيعون نسخ الأرقام الكاملة لأغراض الاحتيال."] },
+
+{ id: "DATA-04", d: "DATA", r: "H", u: "I", o: "NET",
+  refs: ["PCI 4.2.1", "ISO A.8.24", "CSF PR.DS-02"],
+  tl: ["Card and customer data in transit over public networks uses strong encryption (TLS 1.2+).",
+       "تُنقل بيانات البطاقات والعملاء عبر الشبكات العامة باستخدام تشفير قوي (TLS 1.2 أو أحدث)."],
+  q:  ["Is all transmission of card and customer data over public networks (internet banking, mobile APIs, links to card schemes and processors) protected with strong cryptography, and are weak protocols disabled?",
+       "هل تُحمى جميع عمليات نقل بيانات البطاقات والعملاء عبر الشبكات العامة (الخدمات المصرفية عبر الإنترنت، واجهات الهاتف، الربط مع شبكات البطاقات والمعالجين) بتشفير قوي؟ وهل البروتوكولات الضعيفة معطّلة؟"],
+  a:  [["Run a TLS configuration scan on public endpoints; confirm SSL/TLS 1.0/1.1 are disabled.", "تشغيل فحص لإعدادات TLS على النقاط العامة والتأكد من تعطيل SSL وTLS 1.0/1.1."],
+       ["Verify certificates are valid, trusted and inventoried with expiry dates.", "التحقق من أن الشهادات صالحة وموثوقة ومدرجة في جرد بتواريخ انتهائها."],
+       ["Confirm PAN is never sent via email or chat in clear text.", "التأكد من عدم إرسال أرقام البطاقات عبر البريد الإلكتروني أو المحادثة كنص واضح."]],
+  j:  ["Unencrypted or weakly encrypted traffic can be intercepted, exposing card data and customer credentials and enabling man-in-the-middle fraud.",
+       "يمكن اعتراض حركة المرور غير المشفرة أو ضعيفة التشفير، مما يكشف بيانات البطاقات وبيانات اعتماد العملاء ويتيح احتيال الوسيط (MITM)."] },
+
+{ id: "DATA-05", d: "DATA", r: "H", u: "W", o: "DATA",
+  refs: ["PCI 3.6.1", "PCI 3.7.1", "ISO A.8.24", "CSF PR.DS-01"],
+  tl: ["Encryption keys are strongly generated, protected (e.g., in HSMs) and managed through their life cycle.",
+       "تُولَّد مفاتيح التشفير بشكل قوي وتُحمى (مثلًا في وحدات أمن الأجهزة HSM) وتُدار طوال دورة حياتها."],
+  q:  ["How are the cryptographic keys that protect card data and PINs generated, stored and rotated, and who has access to them?",
+       "كيف تُولَّد مفاتيح التشفير التي تحمي بيانات البطاقات والأرقام السرية وتُخزَّن وتُدوَّر؟ ومن لديه صلاحية الوصول إليها؟"],
+  a:  [["Review the key-management procedure: generation, distribution, storage, rotation (cryptoperiod), destruction.", "مراجعة إجراء إدارة المفاتيح: التوليد، التوزيع، التخزين، التدوير (فترة الصلاحية)، الإتلاف."],
+       ["Verify keys are stored in an HSM or with split knowledge and dual control.", "التحقق من تخزين المفاتيح في وحدة أمن أجهزة أو بتقسيم المعرفة والرقابة المزدوجة."],
+       ["Confirm key custodians signed acknowledgement of their responsibilities.", "التأكد من توقيع أمناء المفاتيح على الإقرار بمسؤولياتهم."]],
+  j:  ["Encryption is only as strong as key protection. If keys are stored next to the data or known by one person, encryption provides no real protection.",
+       "قوة التشفير من قوة حماية المفاتيح. فإذا خُزّنت المفاتيح بجانب البيانات أو عرفها شخص واحد، فإن التشفير لا يوفر حماية حقيقية."] },
+
+{ id: "DATA-06", d: "DATA", r: "M", u: "M", o: "DATA",
+  refs: ["PCI 3.2.1", "ISO A.5.12", "CSF ID.AM-07"],
+  tl: ["Data is classified and kept only as long as needed under a retention and disposal policy.",
+       "تُصنَّف البيانات ولا يُحتفظ بها إلا للمدة اللازمة وفق سياسة للاحتفاظ والإتلاف."],
+  q:  ["Is customer and card data classified (e.g., public, internal, confidential, restricted), and is there a retention schedule with secure deletion when the period ends?",
+       "هل بيانات العملاء والبطاقات مصنفة (عامة، داخلية، سرية، مقيدة)؟ وهل يوجد جدول للاحتفاظ مع حذف آمن عند انتهاء المدة؟"],
+  a:  [["Obtain the classification policy and data retention schedule.", "الحصول على سياسة التصنيف وجدول الاحتفاظ بالبيانات."],
+       ["Verify a quarterly (or defined) process identifies and deletes card data beyond retention.", "التحقق من وجود عملية ربع سنوية (أو محددة) لتحديد بيانات البطاقات المنتهية مدتها وحذفها."],
+       ["Confirm retention periods align with regulatory requirements for banking records.", "التأكد من توافق مدد الاحتفاظ مع المتطلبات التنظيمية للسجلات المصرفية."]],
+  j:  ["Data you don't keep cannot be stolen. Classification tells staff how to handle each data type and focuses protection on what matters most.",
+       "البيانات التي لا تحتفظ بها لا يمكن سرقتها. ويوضح التصنيف للموظفين كيفية التعامل مع كل نوع من البيانات ويركّز الحماية على الأهم."] },
+
+{ id: "DATA-07", d: "DATA", r: "M", u: "M", o: "SOC",
+  refs: ["ISO A.8.12", "CSF PR.DS-01", "CSF PR.DS-02"],
+  tl: ["Data leakage prevention controls monitor and block unauthorized transfer of sensitive data.",
+       "تراقب ضوابط منع تسرب البيانات النقل غير المصرح به للبيانات الحساسة وتمنعه."],
+  q:  ["Are DLP controls in place on email, web uploads, USB and cloud storage to detect or block exfiltration of customer and card data?",
+       "هل توجد ضوابط لمنع تسرب البيانات على البريد الإلكتروني والرفع عبر الويب ومنافذ USB والتخزين السحابي لاكتشاف تسريب بيانات العملاء والبطاقات أو منعه؟"],
+  a:  [["Review DLP policies for patterns such as PAN, national ID and IBAN.", "مراجعة سياسات منع التسرب للتأكد من تغطيتها لأنماط مثل أرقام البطاقات والرقم القومي ورقم الحساب الدولي (IBAN)."],
+       ["Test (with approval) sending a dummy PAN by email to confirm blocking/alerting.", "اختبار (بموافقة مسبقة) إرسال رقم بطاقة وهمي عبر البريد للتأكد من الحظر أو التنبيه."],
+       ["Verify USB storage is blocked or restricted on CDE and back-office endpoints.", "التحقق من حظر أو تقييد وسائط USB على أجهزة بيئة البطاقات والعمليات المساندة."]],
+  j:  ["Banks are prime targets for insider data theft and accidental leaks; DLP provides a last line of defense and evidence for investigations.",
+       "البنوك أهداف رئيسية لسرقة البيانات من الداخل والتسرب العرضي، ويوفر منع تسرب البيانات خط دفاع أخيرًا وأدلة للتحقيقات."] },
+
+/* ========================= LOG ========================= */
+{ id: "LOG-01", d: "LOG", r: "H", u: "W", o: "SOC",
+  refs: ["PCI 10.2.1", "ISO A.8.15", "CSF PR.PS-04"],
+  tl: ["Audit logs are enabled on all critical systems and capture user, admin and security events.",
+       "سجلات التدقيق مفعّلة على جميع الأنظمة الحرجة وتسجل أحداث المستخدمين والمديرين والأحداث الأمنية."],
+  q:  ["Are audit logs enabled on core banking, card systems, servers, databases and network devices, capturing logins, admin actions and access to cardholder data?",
+       "هل سجلات التدقيق مفعّلة في النظام المصرفي الأساسي وأنظمة البطاقات والخوادم وقواعد البيانات وأجهزة الشبكة، وتسجل عمليات الدخول والإجراءات الإدارية والوصول إلى بيانات حاملي البطاقات؟"],
+  a:  [["Compare the SIEM log-source list against the asset inventory of critical systems.", "مقارنة قائمة مصادر السجلات في نظام SIEM مع جرد الأنظمة الحرجة."],
+       ["Sample a log entry and confirm it records user ID, event type, date/time, success/failure and origin.", "اختيار عينة من السجل والتأكد من تسجيله لمعرّف المستخدم ونوع الحدث والتاريخ والوقت والنجاح أو الفشل والمصدر."],
+       ["Verify logs are protected from modification (restricted access, integrity monitoring).", "التحقق من حماية السجلات من التعديل (تقييد الوصول ومراقبة السلامة)."]],
+  j:  ["Without logs there is no way to detect an attack, investigate fraud or prove what happened to regulators and courts.",
+       "بدون سجلات لا توجد طريقة لاكتشاف الهجوم أو التحقيق في الاحتيال أو إثبات ما حدث أمام الجهات الرقابية والمحاكم."] },
+
+{ id: "LOG-02", d: "LOG", r: "H", u: "W", o: "SOC",
+  refs: ["PCI 10.4.1", "PCI 10.4.1.1", "ISO A.8.16", "CSF DE.AE-02", "CSF DE.AE-03"],
+  tl: ["Critical logs are reviewed at least daily using automated SIEM correlation by a SOC.",
+       "تُراجع السجلات الحرجة يوميًا على الأقل باستخدام الربط الآلي في نظام SIEM عبر مركز العمليات الأمنية."],
+  q:  ["Who reviews security logs, how often, and is the review automated through a SIEM with correlation rules and 24/7 coverage?",
+       "من يراجع السجلات الأمنية، وكم مرة؟ وهل المراجعة مؤتمتة عبر نظام SIEM بقواعد ربط وتغطية على مدار الساعة؟"],
+  a:  [["Review SIEM correlation use cases (e.g., brute force, privilege escalation, after-hours admin login, mass data export).", "مراجعة حالات الاستخدام في نظام SIEM (مثل التخمين، رفع الصلاحيات، دخول المديرين خارج أوقات العمل، استخراج البيانات بكميات كبيرة)."],
+       ["Verify evidence of daily review (tickets, shift reports) for the last 30 days.", "التحقق من أدلة المراجعة اليومية (التذاكر، تقارير المناوبات) لآخر 30 يومًا."],
+       ["Confirm the SOC has defined escalation to incident response with SLAs.", "التأكد من وجود تصعيد محدد من مركز العمليات الأمنية إلى فريق الاستجابة للحوادث بمستويات خدمة."]],
+  j:  ["Logs that nobody reviews give a false sense of security. Daily automated review dramatically reduces attacker dwell time and fraud losses.",
+       "السجلات التي لا يراجعها أحد تعطي إحساسًا زائفًا بالأمان. والمراجعة اليومية المؤتمتة تقلل بشكل كبير من مدة بقاء المهاجم وخسائر الاحتيال."] },
+
+{ id: "LOG-03", d: "LOG", r: "M", u: "M", o: "SOC",
+  refs: ["PCI 10.5.1", "ISO A.8.15", "CSF PR.PS-04"],
+  tl: ["Audit logs are retained ≥ 12 months, with the last 3 months immediately available.",
+       "يُحتفظ بسجلات التدقيق 12 شهرًا على الأقل، مع إتاحة آخر 3 أشهر فورًا."],
+  q:  ["How long are audit logs retained, and how quickly can you retrieve logs from 3 months and 11 months ago?",
+       "ما مدة الاحتفاظ بسجلات التدقيق؟ وما مدى سرعة استرجاع سجلات من قبل 3 أشهر ومن قبل 11 شهرًا؟"],
+  a:  [["Verify SIEM/archive retention settings are ≥ 12 months.", "التحقق من أن إعدادات الاحتفاظ في نظام SIEM أو الأرشيف لا تقل عن 12 شهرًا."],
+       ["Ask the SOC to retrieve a log from ~3 months ago live and from ~11 months ago from archive.", "مطالبة مركز العمليات الأمنية باسترجاع سجل من قبل نحو 3 أشهر مباشرة ومن قبل نحو 11 شهرًا من الأرشيف."],
+       ["Confirm retention also meets local banking regulatory requirements.", "التأكد من أن مدة الاحتفاظ تلبي أيضًا المتطلبات التنظيمية المصرفية المحلية."]],
+  j:  ["Breaches in banking are often discovered months later; without historical logs the bank cannot determine scope, affected customers or root cause.",
+       "غالبًا ما تُكتشف الاختراقات في البنوك بعد أشهر، وبدون السجلات التاريخية لا يستطيع البنك تحديد نطاق الاختراق أو العملاء المتأثرين أو السبب الجذري."] },
+
+/* ========================= IR ========================= */
+{ id: "IR-01", d: "IR", r: "H", u: "W", o: "CISO",
+  refs: ["PCI 12.10.1", "ISO A.5.24", "ISO A.5.26", "CSF RS.MA-01"],
+  tl: ["A documented incident response plan with roles, playbooks and contacts is ready to activate.",
+       "توجد خطة موثقة للاستجابة للحوادث بأدوار وأدلة تشغيل وجهات اتصال جاهزة للتفعيل."],
+  q:  ["Do you have a documented incident response plan with defined roles, escalation paths and playbooks for scenarios such as ransomware, card data compromise and payment fraud?",
+       "هل لديكم خطة موثقة للاستجابة للحوادث بأدوار ومسارات تصعيد محددة وأدلة تشغيل لسيناريوهات مثل برامج الفدية واختراق بيانات البطاقات واحتيال المدفوعات؟"],
+  a:  [["Obtain the IR plan and verify it covers detection, containment, eradication, recovery and post-incident steps.", "الحصول على خطة الاستجابة والتحقق من تغطيتها للكشف والاحتواء والإزالة والتعافي وما بعد الحادث."],
+       ["Confirm scenario playbooks exist for ransomware, card data breach, SWIFT/payment fraud and DDoS.", "التأكد من وجود أدلة تشغيل لسيناريوهات برامج الفدية واختراق بيانات البطاقات واحتيال المدفوعات/سويفت وهجمات حجب الخدمة."],
+       ["Verify the IR team contact list is current and reachable 24/7.", "التحقق من أن قائمة جهات اتصال فريق الاستجابة محدّثة ومتاحة على مدار الساعة."],
+       ["Enhancement: pre-arrange a retainer with a digital forensics (DFIR) firm.", "تحسين: التعاقد المسبق مع شركة متخصصة في التحقيق الجنائي الرقمي والاستجابة للحوادث."]],
+  j:  ["In a bank, minutes matter: a slow or chaotic response to ransomware or a payment fraud attack directly increases financial loss, downtime and regulatory exposure.",
+       "في البنوك تُحتسب الدقائق؛ فالاستجابة البطيئة أو الفوضوية لبرامج الفدية أو احتيال المدفوعات تزيد مباشرة من الخسائر المالية وتوقف الخدمة والتعرض التنظيمي."] },
+
+{ id: "IR-02", d: "IR", r: "M", u: "M", o: "CISO",
+  refs: ["PCI 12.10.2", "CSF ID.IM-04", "CSF ID.IM-02"],
+  tl: ["The incident response plan is reviewed and tested at least every 12 months.",
+       "تتم مراجعة خطة الاستجابة للحوادث واختبارها كل 12 شهرًا على الأقل."],
+  q:  ["When was the incident response plan last tested (e.g., tabletop or simulation), who participated, and were the findings used to update the plan?",
+       "متى اختُبرت خطة الاستجابة للحوادث آخر مرة (مثل تمرين نظري أو محاكاة)؟ ومن شارك؟ وهل استُخدمت النتائج لتحديث الخطة؟"],
+  a:  [["Obtain the last tabletop/simulation report and confirm it is within 12 months.", "الحصول على تقرير آخر تمرين نظري أو محاكاة والتأكد من أنه خلال الـ 12 شهرًا الماضية."],
+       ["Verify executives, legal, communications and IT participated.", "التحقق من مشاركة الإدارة التنفيذية والشؤون القانونية والاتصال المؤسسي وتقنية المعلومات."],
+       ["Confirm identified gaps were tracked to closure and the plan version updated.", "التأكد من متابعة الفجوات المحددة حتى إغلاقها وتحديث إصدار الخطة."]],
+  j:  ["An untested plan usually fails on first real use (wrong contacts, unclear authority). Testing exposes these gaps safely.",
+       "الخطة غير المختبرة عادةً ما تفشل عند أول استخدام حقيقي (جهات اتصال خاطئة، صلاحيات غير واضحة). والاختبار يكشف هذه الفجوات بأمان."] },
+
+{ id: "IR-03", d: "IR", r: "H", u: "W", o: "CISO",
+  refs: ["PCI 12.10.1", "ISO A.5.5", "CSF RS.CO-02"],
+  tl: ["Notification procedures exist for regulators, card brands, acquirers and affected customers.",
+       "توجد إجراءات إخطار للجهات الرقابية وشركات البطاقات والمستحوذين والعملاء المتأثرين."],
+  q:  ["If card or customer data is compromised, who notifies the central bank/regulator, payment brands and affected customers, and within what timeframe?",
+       "في حال اختراق بيانات البطاقات أو العملاء، من يُخطر البنك المركزي/الجهة الرقابية وشركات الدفع والعملاء المتأثرين، وخلال أي إطار زمني؟"],
+  a:  [["Verify the IR plan contains a notification matrix (who, whom, when, how).", "التحقق من احتواء خطة الاستجابة على مصفوفة إخطار (من، لمن، متى، كيف)."],
+       ["Confirm contact details for regulators, card brands and acquirer are current.", "التأكد من تحديث بيانات الاتصال بالجهات الرقابية وشركات البطاقات والمستحوذ."],
+       ["Check legal/compliance has mapped mandatory notification deadlines in local regulation.", "التحقق من أن الإدارة القانونية/الامتثال حددت المواعيد الإلزامية للإخطار في اللوائح المحلية."],
+       ["Verify pre-approved customer communication templates exist.", "التحقق من وجود نماذج معتمدة مسبقًا للتواصل مع العملاء."]],
+  j:  ["Late or missing notification turns a security incident into a regulatory and reputational crisis, with fines and loss of customer trust.",
+       "الإخطار المتأخر أو الغائب يحوّل الحادث الأمني إلى أزمة تنظيمية وأزمة سمعة، مع غرامات وفقدان ثقة العملاء."] },
+
+{ id: "IR-04", d: "IR", r: "L", u: "Q", o: "CISO",
+  refs: ["PCI 12.10.6", "ISO A.5.27", "CSF RS.AN-03", "CSF ID.IM-03"],
+  tl: ["Root-cause analysis and lessons learned are performed after incidents and feed back into the plan.",
+       "يُجرى تحليل للسبب الجذري واستخلاص للدروس بعد الحوادث، وتنعكس نتائجه على الخطة."],
+  q:  ["After significant incidents, do you conduct a root-cause analysis and lessons-learned review, and how are the resulting improvements tracked?",
+       "بعد الحوادث الكبيرة، هل تُجرون تحليلًا للسبب الجذري ومراجعة للدروس المستفادة؟ وكيف تُتابَع التحسينات الناتجة؟"],
+  a:  [["Review post-incident reports for the last 2–3 significant incidents.", "مراجعة تقارير ما بعد الحادث لآخر 2–3 حوادث كبيرة."],
+       ["Verify root cause was identified, not just symptoms.", "التحقق من تحديد السبب الجذري وليس الأعراض فقط."],
+       ["Confirm improvement actions have owners, due dates and closure evidence.", "التأكد من أن لإجراءات التحسين مالكين وتواريخ استحقاق وأدلة إغلاق."]],
+  j:  ["Without lessons learned, the same weakness causes the same incident again. This turns each incident into lasting improvement.",
+       "بدون استخلاص الدروس يتسبب الضعف نفسه في الحادث نفسه مرة أخرى. وهذا يحوّل كل حادث إلى تحسين دائم."] },
+
+{ id: "IR-05", d: "IR", r: "H", u: "W", o: "ITOPS",
+  refs: ["ISO A.8.13", "CSF PR.DS-11", "CSF RC.RP-03", "PCI 9.4.1.1"],
+  tl: ["Backups are encrypted, kept offline/immutable, stored securely and restore-tested regularly.",
+       "النسخ الاحتياطية مشفرة ومحفوظة بشكل غير متصل/غير قابل للتعديل ومخزنة بأمان، وتُختبر استعادتها بانتظام."],
+  q:  ["Are backups of core banking and critical systems kept offline or immutable, stored in a secure location, and when did you last successfully test a full restore?",
+       "هل النسخ الاحتياطية للنظام المصرفي الأساسي والأنظمة الحرجة محفوظة بشكل غير متصل أو غير قابل للتعديل ومخزنة في موقع آمن؟ ومتى اختبرتم آخر استعادة كاملة بنجاح؟"],
+  a:  [["Verify at least one backup copy is offline or immutable (protected from ransomware).", "التحقق من وجود نسخة احتياطية واحدة على الأقل غير متصلة أو غير قابلة للتعديل (محمية من برامج الفدية)."],
+       ["Obtain the last restore test report and confirm it met the RTO/RPO.", "الحصول على تقرير آخر اختبار استعادة والتأكد من تحقيقه لزمن الاستعادة المستهدف (RTO) ونقطة الاستعادة المستهدفة (RPO)."],
+       ["Confirm backup integrity is verified before restoration.", "التأكد من التحقق من سلامة النسخة الاحتياطية قبل الاستعادة."],
+       ["Verify offline backup media containing card data is stored in a secure, access-controlled location.", "التحقق من تخزين وسائط النسخ الاحتياطي غير المتصلة التي تحتوي على بيانات البطاقات في موقع آمن ومحكوم الوصول."]],
+  j:  ["Ransomware attackers deliberately target backups first. Tested, offline backups are often the difference between recovering in hours and paying a ransom or failing for weeks.",
+       "يستهدف مهاجمو برامج الفدية النسخ الاحتياطية أولًا عمدًا. والنسخ المختبرة وغير المتصلة غالبًا ما تكون الفارق بين التعافي خلال ساعات ودفع الفدية أو التوقف لأسابيع."] },
+
+{ id: "IR-06", d: "IR", r: "H", u: "M", o: "BCM",
+  refs: ["ISO A.5.29", "ISO A.5.30", "ISO A.8.14", "CSF PR.IR-03", "CSF RC.RP-01"],
+  tl: ["Business continuity and disaster recovery plans keep critical banking services running securely.",
+       "تضمن خطط استمرارية الأعمال والتعافي من الكوارث استمرار الخدمات المصرفية الحرجة بشكل آمن."],
+  q:  ["Do you have a tested DR site and BCP for core banking, ATMs, card authorization and online banking, with defined RTOs, and do security controls remain in place during failover?",
+       "هل لديكم موقع تعافٍ مختبر وخطة استمرارية أعمال للنظام المصرفي الأساسي وأجهزة الصراف الآلي وتفويض البطاقات والخدمات المصرفية عبر الإنترنت، بأزمنة استعادة محددة؟ وهل تبقى الضوابط الأمنية قائمة أثناء التحويل إلى الموقع البديل؟"],
+  a:  [["Obtain the BIA and confirm RTO/RPO for each critical service.", "الحصول على تحليل أثر الأعمال والتأكد من تحديد زمن ونقطة الاستعادة لكل خدمة حرجة."],
+       ["Review the last DR failover test results and gaps.", "مراجعة نتائج آخر اختبار تحويل إلى موقع التعافي والفجوات المكتشفة."],
+       ["Verify the DR site has the same security controls (MFA, logging, segmentation) as production.", "التحقق من أن موقع التعافي يمتلك الضوابط الأمنية نفسها (المصادقة متعددة العوامل، التسجيل، الفصل) الموجودة في الإنتاج."]],
+  j:  ["Banking is critical infrastructure; prolonged outages harm customers and the financial system. DR sites with weaker security are a common blind spot attackers exploit.",
+       "القطاع المصرفي بنية تحتية حرجة، والانقطاعات الطويلة تضر العملاء والنظام المالي. ومواقع التعافي ذات الأمن الأضعف نقطة عمياء شائعة يستغلها المهاجمون."] },
+
+/* ========================= VEND ========================= */
+{ id: "VEND-01", d: "VEND", r: "M", u: "M", o: "VENDOR",
+  refs: ["PCI 12.8.1", "ISO A.5.19", "CSF GV.SC-04"],
+  tl: ["A complete list of third-party service providers is maintained and ranked by criticality.",
+       "يُحتفظ بقائمة كاملة لمزودي الخدمات الخارجيين مرتبة حسب درجة الأهمية."],
+  q:  ["Do you maintain a list of all third parties that store, process or could affect card and customer data (processors, card personalization, cloud, ATM maintenance), with services and criticality?",
+       "هل تحتفظون بقائمة لجميع الأطراف الثالثة التي تخزن بيانات البطاقات والعملاء أو تعالجها أو قد تؤثر فيها (المعالجون، إصدار البطاقات، السحابة، صيانة أجهزة الصراف)، مع الخدمات ودرجة الأهمية؟"],
+  a:  [["Obtain the vendor register and confirm it includes service description and criticality tier.", "الحصول على سجل الموردين والتأكد من احتوائه على وصف الخدمة ومستوى الأهمية."],
+       ["Cross-check against accounts payable and network connections to find missing vendors.", "المطابقة مع سجلات الحسابات الدائنة واتصالات الشبكة لاكتشاف الموردين غير المدرجين."],
+       ["Verify each critical vendor has an internal relationship owner.", "التحقق من وجود مسؤول داخلي عن العلاقة مع كل مورد حرج."]],
+  j:  ["Many major banking breaches came through suppliers. An inventory is the prerequisite for managing third-party risk at all.",
+       "جاءت كثير من الاختراقات المصرفية الكبرى عبر الموردين. والجرد شرط أساسي لإدارة مخاطر الأطراف الثالثة من الأصل."] },
+
+{ id: "VEND-02", d: "VEND", r: "H", u: "M", o: "VENDOR",
+  refs: ["PCI 12.8.2", "ISO A.5.20", "CSF GV.SC-05"],
+  tl: ["Contracts with vendors include security requirements and acknowledgement of data-protection responsibility.",
+       "تتضمن العقود مع الموردين متطلبات أمنية وإقرارًا بالمسؤولية عن حماية البيانات."],
+  q:  ["Do contracts with service providers include their written acknowledgement of responsibility for securing your data, plus breach-notification, right-to-audit and data-return clauses?",
+       "هل تتضمن العقود مع مزودي الخدمات إقرارًا كتابيًا بمسؤوليتهم عن تأمين بياناتكم، إضافة إلى بنود الإخطار بالاختراق وحق التدقيق وإعادة البيانات؟"],
+  a:  [["Sample contracts for 3 critical vendors and check for security, breach-notification and audit clauses.", "اختيار عينة من عقود 3 موردين حرجين والتحقق من وجود بنود الأمن والإخطار بالاختراق والتدقيق."],
+       ["Verify the PCI responsibility acknowledgement wording is present for card-related vendors.", "التحقق من وجود صيغة الإقرار بمسؤولية PCI لدى الموردين المرتبطين بالبطاقات."],
+       ["Confirm legal uses a standard security addendum for new contracts.", "التأكد من استخدام الإدارة القانونية لملحق أمني موحد في العقود الجديدة."]],
+  j:  ["Without contractual obligations, the bank has no leverage to require security, timely breach notice or audit access when something goes wrong at a vendor.",
+       "بدون التزامات تعاقدية لا يملك البنك ما يلزم المورد بالأمن أو بالإخطار في الوقت المناسب أو بإتاحة التدقيق عند حدوث مشكلة لديه."] },
+
+{ id: "VEND-03", d: "VEND", r: "M", u: "Q", o: "VENDOR",
+  refs: ["PCI 12.8.3", "ISO A.5.19", "CSF GV.SC-06"],
+  tl: ["Security due diligence is performed before onboarding any new service provider.",
+       "تُجرى العناية الواجبة الأمنية قبل التعاقد مع أي مزود خدمة جديد."],
+  q:  ["Before engaging a new service provider, what security due diligence do you perform (questionnaires, certifications, AOC review)?",
+       "قبل التعاقد مع مزود خدمة جديد، ما إجراءات العناية الواجبة الأمنية التي تتخذونها (الاستبيانات، الشهادات، مراجعة شهادة الامتثال AOC)؟"],
+  a:  [["Review the vendor onboarding procedure for a mandatory security assessment step.", "مراجعة إجراء التعاقد مع الموردين للتأكد من وجود خطوة إلزامية للتقييم الأمني."],
+       ["Sample 2 recently onboarded vendors and verify due-diligence evidence before contract signature.", "اختيار عينة من موردَين تم التعاقد معهما مؤخرًا والتحقق من أدلة العناية الواجبة قبل توقيع العقد."],
+       ["Confirm security can block or condition onboarding of high-risk vendors.", "التأكد من قدرة إدارة الأمن على منع أو اشتراط شروط لتعاقد الموردين عالي الخطورة."]],
+  j:  ["It is much easier to reject or condition a risky vendor before signing than to fix problems after they are integrated into banking operations.",
+       "من الأسهل بكثير رفض مورد خطر أو فرض شروط عليه قبل التوقيع بدلًا من إصلاح المشكلات بعد دمجه في العمليات المصرفية."] },
+
+{ id: "VEND-04", d: "VEND", r: "M", u: "M", o: "VENDOR",
+  refs: ["PCI 12.8.4", "ISO A.5.22", "CSF GV.SC-07", "CSF DE.CM-06"],
+  tl: ["Vendors' security and PCI DSS compliance status are monitored at least every 12 months.",
+       "تُراقب حالة الأمن والامتثال لـ PCI DSS لدى الموردين كل 12 شهرًا على الأقل."],
+  q:  ["How do you monitor vendors' ongoing security and PCI DSS compliance, and when did you last collect current Attestations of Compliance (AOCs) from card-related providers?",
+       "كيف تراقبون الأمن المستمر لدى الموردين وامتثالهم لـ PCI DSS؟ ومتى جمعتم آخر شهادات امتثال (AOC) سارية من المزودين المرتبطين بالبطاقات؟"],
+  a:  [["Obtain the vendor monitoring tracker and check AOC dates are within 12 months.", "الحصول على سجل متابعة الموردين والتحقق من أن تواريخ شهادات الامتثال خلال الـ 12 شهرًا الماضية."],
+       ["Verify vendor remote access and activities are logged and monitored.", "التحقق من تسجيل الوصول البعيد للموردين وأنشطتهم ومراقبتها."],
+       ["Confirm expired or non-compliant vendors are escalated with a remediation deadline.", "التأكد من تصعيد حالات الموردين منتهية الشهادات أو غير الممتثلين مع موعد نهائي للمعالجة."]],
+  j:  ["A vendor that was secure at onboarding can degrade over time. Ongoing monitoring catches lapses before they become the bank's breach.",
+       "المورد الآمن عند التعاقد قد يتراجع مستواه مع الوقت، والمراقبة المستمرة تكشف التقصير قبل أن يتحول إلى اختراق للبنك."] },
+
+{ id: "VEND-05", d: "VEND", r: "L", u: "Q", o: "VENDOR",
+  refs: ["PCI 12.8.5", "ISO A.5.20", "CSF GV.SC-02"],
+  tl: ["A responsibility matrix shows which security requirements each vendor, the bank, or both manage.",
+       "توضح مصفوفة المسؤوليات أي المتطلبات الأمنية يديرها كل مورد أو البنك أو كلاهما."],
+  q:  ["For each service provider, is there a documented responsibility matrix showing which PCI DSS requirements are theirs, yours, or shared (especially for cloud services)?",
+       "لكل مزود خدمة، هل توجد مصفوفة مسؤوليات موثقة توضح أي متطلبات PCI DSS تقع عليه وأيها عليكم وأيها مشتركة (خاصة للخدمات السحابية)؟"],
+  a:  [["Obtain the responsibility matrix for the card processor and cloud provider.", "الحصول على مصفوفة المسؤوليات الخاصة بمعالج البطاقات ومزود الخدمة السحابية."],
+       ["Verify 'shared' requirements have clearly assigned tasks on both sides.", "التحقق من أن المتطلبات المشتركة لها مهام محددة بوضوح على الجانبين."],
+       ["Confirm the matrix is reviewed when services change.", "التأكد من مراجعة المصفوفة عند تغير الخدمات."]],
+  j:  ["Gaps appear where each party assumes the other is responsible. A clear matrix ensures every control is owned by someone.",
+       "تظهر الفجوات عندما يفترض كل طرف أن الآخر هو المسؤول، والمصفوفة الواضحة تضمن أن لكل ضابط مالكًا."] }
+];
+</script>
+<script>(function(){
+"use strict";
+
+/* ---------------- i18n ---------------- */
+const T = {
+  en: {
+    title: "Banking Cybersecurity Audit Checklist",
+    subtitle: "Independent cybersecurity posture assessment — interactive audit workbook",
+    client: "Client organization", clientPh: "e.g., Nile Crescent Bank (fictional)",
+    auditor: "Audit team", auditorPh: "Team members",
+    date: "Session date", stakeholders: "Stakeholders present", stakeholdersPh: "CISO, Network Admin, SOC lead…",
+    report: "Prioritized report", checklist: "Back to checklist", exportCsv: "Export CSV", print: "Print / PDF",
+    save: "Save session", load: "Load session", reset: "Reset",
+    progress: "Assessment progress", compliantOf: (a,b)=>`${a} of ${b} items confirmed compliant`, assessedOf:(a,b)=>`${a} of ${b} assessed`,
+    st_open: "Not assessed", st_pass: "Compliant", st_partial: "Partial", st_fail: "Non-compliant", st_na: "N/A",
+    search: "Search items, questions, controls (e.g. 8.4.2, MFA)…",
+    allDomains: "All domains", allRisk: "All risk levels", allUrg: "All urgencies", allStatus: "All statuses",
+    hideDone: "Hide completed", expandAll: "Expand all", collapseAll: "Collapse all",
+    showing: (n,t,h)=>`Showing ${n} of ${t} items` + (h?` · ${h} completed item(s) hidden`:""),
+    risk: "Risk / Severity", urgency: "Urgency", owner: "Responsible",
+    r_H: "High", r_M: "Medium", r_L: "Low",
+    u_I: "Immediate (≤ 72 h)", u_W: "1–2 Weeks", u_M: "1–3 Months", u_Q: "3–6 Months",
+    u_short_I: "Immediate", u_short_W: "1–2 Weeks", u_short_M: "1–3 Months", u_short_Q: "3–6 Months",
+    auditQ: "Audit question — ask the client", actions: "Associated action items", justification: "Justification",
+    standards: "Standard & control references", notes: "Auditor notes / outstanding issues", notesPh: "Record the client's answer, evidence seen, and gaps…",
+    adjust: "Adjust rating after discussion", enh: "Enhancement",
+    allHidden: "All items in this domain are completed and hidden.",
+    noMatch: "No items match the current filters.",
+    hiddenToast: (id)=>`${id} marked compliant and hidden`, undo: "Undo",
+    refTitle: "Control reference", paraNote: "Paraphrased summary for quick reference. During the session, open the official document and read the exact requirement text for this control number.",
+    openOfficial: "Open official standard ↗", usedBy: "Used by checklist items:", close: "Close",
+    reportTitle: "Prioritized remediation roadmap",
+    reportSub: "Unresolved security gaps and open action items, ordered by urgency then risk (highest first).",
+    rank: "#", item: "Gap", openActions: "Open action items", refsShort: "Standards", status: "Status",
+    tier_I: "Priority 1 — Immediate (≤ 72 hours)", tier_W: "Priority 2 — Within 1–2 weeks", tier_M: "Priority 3 — Within 1–3 months", tier_Q: "Priority 4 — Within 3–6 months",
+    sumGaps: "Open gaps", sumHigh: "High-risk gaps", sumActions: "Open action items", sumNot: "Not yet assessed",
+    notAssessed: "Items not yet assessed", none: "No unresolved gaps. Mark items as Partial or Non-compliant during the session to build the roadmap.",
+    allActionsDone: "All listed action items ticked — confirm evidence and close.",
+    confirmReset: "Clear all statuses, notes and ticks for this session?",
+    loaded: "Session loaded", saved: "Session file downloaded",
+    footer: "Standards referenced: PCI DSS v4.0.1, ISO/IEC 27001:2022 (Annex A) and NIST CSF 2.0. Control summaries are paraphrased; always verify against the official text.",
+    kbd: "Tip: press / to search, Esc to close pop-ups.",
+    domainsLbl: "Compliance by domain",
+    postureTitle: "Security posture at a glance", postureSub: "Updates live as you mark items during the session.",
+    vStatus: "Status by domain", vStatusHint: "Share of each domain's items by assessment result. Click a row to filter.",
+    vHeat: "Open gaps: risk × urgency", vHeatHint: "Partial and non-compliant items. Darker = more gaps. Click a cell to filter.",
+    vCov: "Standards coverage", vCovHint: "Number of controls cited per domain. Dot size grows with the count.",
+    vOwner: "Remediation workload by team", vOwnerHint: "Open action items on unresolved gaps, per responsible team.",
+    noGapsYet: "No gaps recorded yet. Mark items as Partial or Non-compliant.",
+    compliantLbl: "compliant", controls: "controls", total: "Total",
+    roadmapTitle: "Remediation roadmap", roadmapHint: "Each chip is an open gap, placed by deadline and responsible team. Colour shows risk.",
+    workloadTitle: "Open action items by team", gapsWord: "gaps", actionsWord: "open actions",
+    domainOf: (p,n)=>`${p} of ${n} done`,
+    by: "Owner", copy: "Copy", copied: "Copied to clipboard", downloadFile: "Download file",
+    exportHelp: "Download the file, or copy the text below and paste it into Excel / a text file if downloads are blocked."
+  },
+  ar: {
+    title: "قائمة تدقيق الأمن السيبراني للقطاع المصرفي",
+    subtitle: "تقييم مستقل لوضع الأمن السيبراني — دليل تدقيق تفاعلي",
+    client: "المؤسسة العميلة", clientPh: "مثال: بنك الهلال النيلي (اسم افتراضي)",
+    auditor: "فريق التدقيق", auditorPh: "أعضاء الفريق",
+    date: "تاريخ الجلسة", stakeholders: "أصحاب المصلحة الحاضرون", stakeholdersPh: "رئيس أمن المعلومات، مدير الشبكة، قائد مركز العمليات…",
+    report: "التقرير حسب الأولوية", checklist: "العودة إلى القائمة", exportCsv: "تصدير CSV", print: "طباعة / PDF",
+    save: "حفظ الجلسة", load: "تحميل جلسة", reset: "إعادة تعيين",
+    progress: "تقدّم التقييم", compliantOf: (a,b)=>`${a} من ${b} بندًا تم تأكيد امتثاله`, assessedOf:(a,b)=>`تم تقييم ${a} من ${b}`,
+    st_open: "لم يُقيَّم", st_pass: "ممتثل", st_partial: "امتثال جزئي", st_fail: "غير ممتثل", st_na: "لا ينطبق",
+    search: "ابحث في البنود والأسئلة والضوابط (مثل 8.4.2 أو المصادقة)…",
+    allDomains: "جميع المجالات", allRisk: "جميع مستويات الخطورة", allUrg: "جميع درجات الاستعجال", allStatus: "جميع الحالات",
+    hideDone: "إخفاء المكتمل", expandAll: "توسيع الكل", collapseAll: "طي الكل",
+    showing: (n,t,h)=>`عرض ${n} من ${t} بندًا` + (h?` · ${h} بند مكتمل مخفي`:""),
+    risk: "الخطورة", urgency: "الاستعجال", owner: "الجهة المسؤولة",
+    r_H: "عالية", r_M: "متوسطة", r_L: "منخفضة",
+    u_I: "فوري (خلال 72 ساعة)", u_W: "خلال ⁦1–2⁩ أسبوع", u_M: "خلال ⁦1–3⁩ أشهر", u_Q: "خلال ⁦3–6⁩ أشهر",
+    u_short_I: "فوري", u_short_W: "⁦1–2⁩ أسبوع", u_short_M: "⁦1–3⁩ أشهر", u_short_Q: "⁦3–6⁩ أشهر",
+    auditQ: "سؤال التدقيق — يُطرح على العميل", actions: "الإجراءات المرتبطة", justification: "المبرر",
+    standards: "المراجع من المعايير والضوابط", notes: "ملاحظات المدقق / المشكلات القائمة", notesPh: "سجّل إجابة العميل والأدلة التي اطلعت عليها والفجوات…",
+    adjust: "تعديل التقييم بعد النقاش", enh: "تحسين",
+    allHidden: "جميع بنود هذا المجال مكتملة ومخفية.",
+    noMatch: "لا توجد بنود مطابقة لعوامل التصفية الحالية.",
+    hiddenToast: (id)=>`تم تأكيد امتثال ${id} وإخفاؤه`, undo: "تراجع",
+    refTitle: "مرجع الضابط", paraNote: "ملخص بصياغة مختصرة للرجوع السريع. أثناء الجلسة افتح الوثيقة الرسمية واقرأ النص الدقيق للمتطلب برقم هذا الضابط.",
+    openOfficial: "فتح المعيار الرسمي ↗", usedBy: "مستخدم في البنود:", close: "إغلاق",
+    reportTitle: "خارطة طريق المعالجة حسب الأولوية",
+    reportSub: "الفجوات الأمنية غير المعالجة والإجراءات المفتوحة، مرتبة حسب الاستعجال ثم الخطورة (الأعلى أولًا).",
+    rank: "#", item: "الفجوة", openActions: "الإجراءات المفتوحة", refsShort: "المعايير", status: "الحالة",
+    tier_I: "الأولوية 1 — فوري (خلال 72 ساعة)", tier_W: "الأولوية 2 — خلال ⁦1–2⁩ أسبوع", tier_M: "الأولوية 3 — خلال ⁦1–3⁩ أشهر", tier_Q: "الأولوية 4 — خلال ⁦3–6⁩ أشهر",
+    sumGaps: "الفجوات المفتوحة", sumHigh: "فجوات عالية الخطورة", sumActions: "الإجراءات المفتوحة", sumNot: "لم تُقيَّم بعد",
+    notAssessed: "بنود لم تُقيَّم بعد", none: "لا توجد فجوات مفتوحة. حدّد البنود كامتثال جزئي أو غير ممتثل أثناء الجلسة لبناء خارطة الطريق.",
+    allActionsDone: "تم تحديد جميع الإجراءات — تأكد من الأدلة ثم أغلق البند.",
+    confirmReset: "هل تريد مسح جميع الحالات والملاحظات والإجراءات المحددة لهذه الجلسة؟",
+    loaded: "تم تحميل الجلسة", saved: "تم تنزيل ملف الجلسة",
+    footer: "المعايير المرجعية: PCI DSS v4.0.1 وISO/IEC 27001:2022 (الملحق A) وNIST CSF 2.0. ملخصات الضوابط معاد صياغتها؛ تحقق دائمًا من النص الرسمي.",
+    kbd: "تلميح: اضغط / للبحث وEsc لإغلاق النوافذ المنبثقة.",
+    domainsLbl: "الامتثال حسب المجال",
+    postureTitle: "نظرة سريعة على الوضع الأمني", postureSub: "تتحدث مباشرة أثناء تحديد حالة البنود في الجلسة.",
+    vStatus: "الحالة حسب المجال", vStatusHint: "نسبة بنود كل مجال حسب نتيجة التقييم. انقر على صف للتصفية.",
+    vHeat: "الفجوات المفتوحة: الخطورة × الاستعجال", vHeatHint: "البنود الممتثلة جزئيًا وغير الممتثلة. اللون الأغمق = فجوات أكثر. انقر على خلية للتصفية.",
+    vCov: "تغطية المعايير", vCovHint: "عدد الضوابط المرجعية في كل مجال. يكبر حجم الدائرة مع العدد.",
+    vOwner: "عبء المعالجة حسب الفريق", vOwnerHint: "الإجراءات المفتوحة للفجوات غير المعالجة لكل جهة مسؤولة.",
+    noGapsYet: "لم تُسجَّل فجوات بعد. حدّد البنود كامتثال جزئي أو غير ممتثل.",
+    compliantLbl: "ممتثل", controls: "ضوابط", total: "الإجمالي",
+    roadmapTitle: "خارطة المعالجة", roadmapHint: "كل شريحة فجوة مفتوحة، موضوعة حسب الموعد النهائي والجهة المسؤولة. اللون يمثل الخطورة.",
+    workloadTitle: "الإجراءات المفتوحة حسب الفريق", gapsWord: "فجوات", actionsWord: "إجراءات مفتوحة",
+    domainOf: (p,n)=>`${p} من ${n} مكتمل`,
+    by: "المسؤول", copy: "نسخ", copied: "تم النسخ", downloadFile: "تنزيل الملف",
+    exportHelp: "نزّل الملف، أو انسخ النص أدناه والصقه في Excel أو ملف نصي إذا كان التنزيل محظورًا."
+  }
+};
+
+const STATUSES = ["pass","partial","fail","na"];
+const STATUS_COLOR = {open:"var(--open)",pass:"var(--pass)",partial:"var(--partial)",fail:"var(--fail)",na:"var(--na)"};
+const U_RANK = {I:4,W:3,M:2,Q:1}, R_RANK = {H:3,M:2,L:1};
+const TIER_COLOR = {I:"#c0392b",W:"#d35400",M:"#c77700",Q:"#2e7d32"};
+const KEY = "binf711-bank-audit-v1";
+
+/* ---------------- state ---------------- */
+let S = load() || fresh();
+function fresh(){ return {lang:"en", hide:true, meta:{client:"",auditor:"",date:new Date().toISOString().slice(0,10),stake:""}, items:{}}; }
+function load(){ try{ const s = JSON.parse(localStorage.getItem(KEY)); return s && s.items ? s : null; }catch(e){ return null; } }
+function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function st(id){ return S.items[id] || (S.items[id] = {s:"open", a:[], n:"", r:null, u:null}); }
+const F = {q:"", d:"", r:"", u:"", s:""};
+const open = new Set();
+
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+const L = ()=>S.lang==="ar"?1:0;
+const t = (k,...a)=>{ const v=T[S.lang][k]; return typeof v==="function"?v(...a):v; };
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const itemById = id=>ITEMS.find(i=>i.id===id);
+const risk = it=>st(it.id).r||it.r, urg = it=>st(it.id).u||it.u;
+const isDone = s=>s==="pass"||s==="na";
+const isEnh = txt=>/^Enhancement:/.test(txt[0]);
+const actionText = a=>{ const x=a[L()]; return x.replace(/^Enhancement:\s*/,"").replace(/^تحسين:\s*/,""); };
+const stdOf = key=>key.split(" ")[0];
+const ctlOf = key=>key.slice(key.indexOf(" ")+1);
+
+/* ---------------- static UI text ---------------- */
+function applyLang(){
+  const ar = S.lang==="ar";
+  document.documentElement.lang = ar?"ar":"en";
+  document.documentElement.dir = ar?"rtl":"ltr";
+  document.title = t("title");
+  $$("[data-t]").forEach(el=>el.textContent=t(el.dataset.t));
+  $$("[data-tp]").forEach(el=>el.placeholder=t(el.dataset.tp));
+  $$(".lang button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.lang===S.lang));
+  // filter selects
+  $("#fDomain").innerHTML = `<option value="">${t("allDomains")}</option>`+DOMAINS.map(d=>`<option value="${d.key}">${esc(d[S.lang])}</option>`).join("");
+  $("#fRisk").innerHTML = `<option value="">${t("allRisk")}</option>`+["H","M","L"].map(r=>`<option value="${r}">${t("r_"+r)}</option>`).join("");
+  $("#fUrg").innerHTML = `<option value="">${t("allUrg")}</option>`+["I","W","M","Q"].map(u=>`<option value="${u}">${t("u_"+u)}</option>`).join("");
+  $("#fDomain").value=F.d; $("#fRisk").value=F.r; $("#fUrg").value=F.u;
+  $("#mClient").value=S.meta.client; $("#mAuditor").value=S.meta.auditor; $("#mDate").value=S.meta.date; $("#mStake").value=S.meta.stake;
+  $("#hideDone").checked = S.hide;
+  $("#fStatus").value = F.s;
+  $("#reportBtn").textContent = document.body.classList.contains("show-report") ? "← "+t("checklist") : t("report");
+}
+
+/* ---------------- dashboard ---------------- */
+const RISK_COLOR = {H:"var(--fail)",M:"var(--partial)",L:"var(--pass)"};
+const SEQ = ["var(--s0)","var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)"];
+const ORDER = ["pass","partial","fail","na","open"];
+function counts(list){ const c={open:0,pass:0,partial:0,fail:0,na:0}; list.forEach(i=>c[st(i.id).s]++); return c; }
+function polar(r,a){ return [200+r*Math.cos(a), 200+r*Math.sin(a)]; }
+function arc(r0,r1,a0,a1){
+  const [x0,y0]=polar(r1,a0),[x1,y1]=polar(r1,a1),[x2,y2]=polar(r0,a1),[x3,y3]=polar(r0,a0), lg=(a1-a0)>Math.PI?1:0;
+  return `M${x0.toFixed(2)},${y0.toFixed(2)}A${r1},${r1} 0 ${lg} 1 ${x1.toFixed(2)},${y1.toFixed(2)}L${x2.toFixed(2)},${y2.toFixed(2)}A${r0},${r0} 0 ${lg} 0 ${x3.toFixed(2)},${y3.toFixed(2)}Z`;
+}
+function guilloche(rc,amp,lobes,phase){
+  let d=""; for(let k=0;k<=720;k++){ const a=k/720*2*Math.PI, r=rc+amp*Math.sin(lobes*a+phase); const [x,y]=polar(r,a); d+=(k?"L":"M")+x.toFixed(1)+","+y.toFixed(1); } return d+"Z";
+}
+let rosetteDrawn=false;
+const SEAL = `<svg viewBox="0 0 400 400" aria-hidden="true"><path d="${guilloche(185,10,24,0)}" fill="none" stroke="#b38b3a" stroke-width="5" opacity=".55"/></svg>`;
+const QSVG = [0,1,2,3].map(k=>`<path d="${guilloche(150-k*12,22,14,k*.6)}" fill="none" stroke="#e2c27a" stroke-width="1.4"/>`).join("");
+function renderRosette(){
+  const l=L(), R0=74, R1=166, n=DOMAINS.length, step=2*Math.PI/n, gap=.035;
+  let sectors="";
+  DOMAINS.forEach((d,i)=>{
+    const its=ITEMS.filter(x=>x.d===d.key), c=counts(its), a0=-Math.PI/2+i*step+gap, a1=a0+step-2*gap;
+    let r=R0; const band=(R1-R0)/its.length;
+    const tipTxt = `${d[S.lang]} — ${ORDER.filter(k=>c[k]).map(k=>t("st_"+k)+": "+c[k]).join(", ")}`;
+    let g=`<path d="${arc(R0,R1,a0,a1)}" fill="rgba(255,255,255,.07)"/>`;
+    ORDER.filter(k=>k!=="open").forEach(k=>{ if(!c[k]) return; const r2=r+band*c[k]; g+=`<path d="${arc(r,r2,a0,a1)}" fill="${STATUS_COLOR[k]}" stroke="#0f2238" stroke-width="2"/>`; r=r2; });
+    const [ix,iy]=polar(R1+40,(a0+a1)/2);
+    g+=`<text x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="19">${d.icon}</text>`;
+    sectors+=`<g class="sector" data-d="${d.key}" data-tip="${esc(tipTxt)}">${g}</g>`;
+  });
+  const ring = [0,Math.PI/2,Math.PI].map(ph=>`<path d="${guilloche(180,5.5,30,ph)}" fill="none" stroke="#e2c27a" stroke-width=".7" opacity=".55"/>`).join("");
+  const core = [0,1,2,3,4,5].map(k=>`<path d="${guilloche(48+k*2.2,9,12,k*Math.PI/6)}" fill="none" stroke="#e2c27a" stroke-width=".6" opacity=".28"/>`).join("");
+  const all=counts(ITEMS), applicable=ITEMS.length-all.na, pct=applicable?Math.round(all.pass/applicable*100):0;
+  $("#rosette").innerHTML = `<svg viewBox="-30 -30 460 460" role="img" aria-label="${esc(t("vStatus"))}"><g class="${rosetteDrawn?"":"grow"}">${ring}${sectors}${core}<circle cx="200" cy="200" r="${R0-6}" fill="none" stroke="#e2c27a" stroke-width="1" opacity=".5"/></g></svg>
+    <div class="center"><div><div class="pct num">${pct}%</div><div class="pct-l">${esc(t("compliantLbl"))} · ${all.pass}/${applicable}</div></div></div>`;
+  rosetteDrawn=true;
+  $("#rosetteKey").innerHTML = ORDER.map(k=>`<span><i style="background:${k==="open"?"rgba(255,255,255,.18)":STATUS_COLOR[k]}"></i>${t("st_"+k)}</span>`).join("");
+}
+function renderDash(){
+  renderRosette();
+  const c=counts(ITEMS);
+  $("#kpis").innerHTML = ["open","pass","partial","fail","na"].map(k=>
+    `<button class="kpi" data-s="${k}" aria-pressed="${F.s===k}"><div class="n num">${c[k]}</div><div class="l"><i style="background:${STATUS_COLOR[k]}"></i>${t("st_"+k)}</div></button>`).join("");
+  // status by domain
+  $("#sbars").innerHTML = DOMAINS.map(d=>{
+    const its=ITEMS.filter(i=>i.d===d.key), cc=counts(its);
+    const segs = ORDER.filter(k=>cc[k]).map(k=>`<i style="flex-grow:${cc[k]};background:${STATUS_COLOR[k]}" data-tip="${esc(d[S.lang]+" — "+t("st_"+k)+": "+cc[k]+"/"+its.length)}"></i>`).join("");
+    return `<button class="sbar" data-d="${d.key}" aria-pressed="${F.d===d.key}"><span class="nm">${d.icon} ${esc(d[S.lang])}</span><span class="track">${segs}</span><span class="val num">${cc.pass}/${its.length-cc.na}</span></button>`;
+  }).join("");
+  $("#statusLegend").innerHTML = ORDER.map(k=>`<span><i style="background:${STATUS_COLOR[k]}"></i>${t("st_"+k)}</span>`).join("");
+  // heatmap
+  const G = gaps();
+  let h = `<div></div>`+["I","W","M","Q"].map(u=>`<div class="hd">${t("u_short_"+u)}</div>`).join("");
+  ["H","M","L"].forEach(r=>{
+    h += `<div class="rh">${t("r_"+r)}</div>`;
+    ["I","W","M","Q"].forEach(u=>{
+      const n=G.filter(i=>risk(i)===r&&urg(i)===u), k=Math.min(n.length,5);
+      const tipTxt = `${t("risk")}: ${t("r_"+r)} · ${t("urgency")}: ${t("u_"+u)} — ${n.length} ${t("gapsWord")}${n.length?": "+n.map(i=>i.id).join(", "):""}`;
+      h += `<button class="cell ${n.length?"":"zero"}" data-r="${r}" data-u="${u}" aria-pressed="${F.r===r&&F.u===u}" style="background:${SEQ[k]};color:${k>=3?"#fff":k?"var(--ink)":"#a9b3ae"}" data-tip="${esc(tipTxt)}"><span class="num">${n.length}</span></button>`;
+    });
+  });
+  $("#heat").innerHTML = h;
+  $("#heatScale").innerHTML = `<span class="num">0</span><span class="ramp">${SEQ.map(c=>`<i style="background:${c}"></i>`).join("")}</span><span class="num">5+</span>`;
+  // coverage
+  const stds=["PCI","ISO","CSF"], max=Math.max(...DOMAINS.flatMap(d=>stds.map(sd=>new Set(ITEMS.filter(i=>i.d===d.key).flatMap(i=>i.refs).filter(r=>stdOf(r)===sd)).size)));
+  let cv = `<div></div>`+stds.map(sd=>`<div class="hd" style="color:var(--${sd.toLowerCase()})">${STANDARDS[sd].name.replace(" v4.0.1","").replace("ISO/IEC 27001:2022","ISO 27001")}</div>`).join("");
+  DOMAINS.forEach(d=>{
+    cv += `<div class="nm">${d.icon} ${esc(d[S.lang])}</div>`;
+    stds.forEach(sd=>{ const set=[...new Set(ITEMS.filter(i=>i.d===d.key).flatMap(i=>i.refs).filter(r=>stdOf(r)===sd))]; const n=set.length, sz=n?16+Math.round(n/max*16):0;
+      cv += `<div class="dot">${n?`<b style="width:${sz}px;height:${sz}px;background:var(--${sd.toLowerCase()})" data-tip="${esc(d[S.lang]+" — "+STANDARDS[sd].name+": "+set.map(ctlOf).join(", "))}">${n}</b>`:"<span style='color:#b8c1bc'>–</span>"}</div>`; });
+  });
+  $("#cov").innerHTML = cv;
+  $("#covTotal").innerHTML = `<span style="text-align:start">${t("total")} (${t("controls")})</span>`+stds.map(sd=>`<span class="num" style="color:var(--${sd.toLowerCase()})">${Object.keys(REFS).filter(r=>stdOf(r)===sd).length}</span>`).join("");
+  // owners workload
+  $("#owners").innerHTML = ownerBars(G) || `<div class="empty-report" style="padding:20px">${t("noGapsYet")}</div>`;
+}
+function openActs(it){ return it.a.filter((_,i)=>!st(it.id).a.includes(i)); }
+function ownerBars(G){
+  const m={}; G.forEach(it=>{ m[it.o]=m[it.o]||{a:0,g:0}; m[it.o].a+=openActs(it).length; m[it.o].g++; });
+  const rows=Object.entries(m).sort((a,b)=>b[1].a-a[1].a); if(!rows.length) return "";
+  const mx=Math.max(...rows.map(r=>r[1].a),1);
+  return rows.map(([o,v])=>`<div class="wbar"><span class="t">${esc(OWNERS[o][L()])}</span><span class="b" data-tip="${esc(OWNERS[o][L()]+": "+v.g+" "+t("gapsWord")+", "+v.a+" "+t("actionsWord"))}"><i style="width:${Math.max(4,v.a/mx*100)}%"></i><span class="num">${v.a}</span></span></div>`).join("");
+}
+/* ---------------- checklist ---------------- */
+function matches(it){
+  const s = st(it.id);
+  if(F.d && it.d!==F.d) return false;
+  if(F.r && risk(it)!==F.r) return false;
+  if(F.u && urg(it)!==F.u) return false;
+  if(F.s && s.s!==F.s) return false;
+  if(F.q){
+    const q = F.q.toLowerCase();
+    const hay = [it.id, it.tl[0], it.tl[1], it.q[0], it.q[1], it.j[0], it.j[1], ...it.a.flat(), ...it.refs, ...it.refs.map(r=>(REFS[r]||[]).slice(0,2).join(" ")), ...OWNERS[it.o]].join(" ").toLowerCase();
+    if(!hay.includes(q)) return false;
+  }
+  return true;
+}
+function hiddenByDone(it){ return S.hide && isDone(st(it.id).s) && F.s!=="pass" && F.s!=="na"; }
+
+function itemHTML(it){
+  const s = st(it.id), r = risk(it), u = urg(it), l = L();
+  const refs = it.refs.map(k=>`<button class="ref ${stdOf(k)}" data-ref="${esc(k)}" data-tip="${esc(STANDARDS[stdOf(k)].name+" "+ctlOf(k)+" — "+(REFS[k]?REFS[k][l]:""))}">${esc(STANDARDS[stdOf(k)].name.split(" ")[0]==="ISO/IEC"?"ISO 27001":STANDARDS[stdOf(k)].name.replace(" v4.0.1","").replace(" 2.0",""))} ${esc(ctlOf(k))}</button>`).join("");
+  const seg = STATUSES.map(v=>`<button data-v="${v}" aria-pressed="${s.s===v}">${t("st_"+v)}</button>`).join("");
+  const acts = it.a.map((a,i)=>{ const done = s.a.includes(i);
+    return `<li class="${done?"done":""}"><input type="checkbox" id="a-${it.id}-${i}" data-ai="${i}" ${done?"checked":""}><label for="a-${it.id}-${i}">${isEnh(a)?`<span class="enh">${t("enh")}</span>`:""}${esc(actionText(a))}</label></li>`; }).join("");
+  const refRows = it.refs.map(k=>`<div class="ref-row"><button class="ref ${stdOf(k)}" data-ref="${esc(k)}">${esc(stdOf(k))} ${esc(ctlOf(k))}</button><span class="t">${esc(REFS[k]?REFS[k][l]:"")}</span></div>`).join("");
+  const opt = (arr,cur,pre)=>arr.map(x=>`<option value="${x}" ${x===cur?"selected":""}>${t(pre+x)}</option>`).join("");
+  return `<article class="item ${open.has(it.id)?"open":""}" data-id="${it.id}" data-status="${s.s}">
+    <div class="item-head" data-toggle>
+      <span class="item-id">${it.id}</span>
+      <div>
+        <p class="item-tl">${esc(it.tl[l])}</p>
+        <div class="badges">
+          <span class="badge" data-tip="${t("risk")}: ${t("r_"+r)}"><i class="pip" style="background:${RISK_COLOR[r]}"></i>${t("risk")}: ${t("r_"+r)}</span>
+          <span class="badge u-${u}" data-tip="${t("urgency")}: ${t("u_"+u)}">⏱ ${t("u_short_"+u)}</span>
+          <span class="badge" data-tip="${t("owner")}">${esc(OWNERS[it.o][l])}</span>
+          ${refs}
+        </div>
+      </div>
+      <div class="head-right">
+        ${s.s==="fail"||s.s==="partial"?`<span class="stamp ${s.s}">${t("st_"+s.s)}</span>`:""}
+        <div class="seg" role="group" aria-label="${t("status")}">${seg}</div>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+    <div class="item-body">
+      <div class="q-box"><svg viewBox="0 0 400 400" aria-hidden="true">${QSVG}</svg><div class="k">${t("auditQ")}</div><p>${esc(it.q[l])}</p></div>
+      <div class="body-grid">
+        <div>
+          <div class="sub-k">${t("actions")}</div>
+          <ul class="actions">${acts}</ul>
+        </div>
+        <div>
+          <div class="sub-k">${t("justification")}</div>
+          <p class="just">${esc(it.j[l])}</p>
+          <div class="sub-k">${t("standards")}</div>
+          <div class="ref-list">${refRows}</div>
+          <div class="sub-k">${t("adjust")}</div>
+          <div class="adjust">
+            <label>${t("risk")}<select data-adj="r">${opt(["H","M","L"],r,"r_")}</select></label>
+            <label>${t("urgency")}<select data-adj="u">${opt(["I","W","M","Q"],u,"u_")}</select></label>
+          </div>
+        </div>
+      </div>
+      <div class="sub-k">${t("notes")}</div>
+      <textarea class="notes" data-notes placeholder="${esc(t("notesPh"))}">${esc(s.n)}</textarea>
+    </div>
+  </article>`;
+}
+
+function renderList(){
+  let shown=0, hidden=0;
+  const html = DOMAINS.filter(d=>!F.d||F.d===d.key).map(d=>{
+    const its = ITEMS.filter(i=>i.d===d.key && matches(i));
+    const vis = its.filter(i=>!hiddenByDone(i));
+    shown += vis.length; hidden += its.length-vis.length;
+    if(!its.length) return "";
+    const all = ITEMS.filter(i=>i.d===d.key), pass = all.filter(i=>isDone(st(i.id).s)).length;
+    return `<section class="domain" id="dom-${d.key}">
+      <div class="domain-head"><span class="seal">${SEAL}${d.icon}</span><h2>${esc(d[S.lang])}</h2><span class="mini"><span class="track">${ORDER.map(k=>{const n=all.filter(i=>st(i.id).s===k).length;return n?`<i style="flex-grow:${n};background:${STATUS_COLOR[k]}"></i>`:"";}).join("")}</span><span>${esc(t("domainOf",pass,all.length))}</span></span></div>
+      ${vis.length? vis.map(itemHTML).join("") : `<div class="domain-empty">✓ ${t("allHidden")}</div>`}
+    </section>`;
+  }).join("");
+  $("#checklist").innerHTML = html || `<div class="empty-report">${t("noMatch")}</div>`;
+  $("#count").textContent = t("showing", shown, ITEMS.length, hidden);
+}
+
+/* ---------------- report ---------------- */
+function gaps(){
+  return ITEMS.filter(i=>["partial","fail"].includes(st(i.id).s))
+    .sort((a,b)=> (U_RANK[urg(b)]-U_RANK[urg(a)]) || (R_RANK[risk(b)]-R_RANK[risk(a)]) || ((st(b.id).s==="fail")-(st(a.id).s==="fail")) || ITEMS.indexOf(a)-ITEMS.indexOf(b));
+}
+function renderReport(){
+  const l=L(), g=gaps(), notA = ITEMS.filter(i=>st(i.id).s==="open");
+  const openActs = it=>it.a.filter((_,i)=>!st(it.id).a.includes(i));
+  const totalActs = g.reduce((n,it)=>n+openActs(it).length,0);
+  const m = S.meta;
+  let rank=0;
+  const tiers = ["I","W","M","Q"].map(u=>{
+    const rows = g.filter(it=>urg(it)===u);
+    if(!rows.length) return "";
+    return `<div class="tier"><span class="pill" style="background:${TIER_COLOR[u]}">P${5-U_RANK[u]}</span><h3>${t("tier_"+u)}</h3></div>
+    <table class="rtable"><thead><tr><th>${t("rank")}</th><th>${t("item")}</th><th>${t("risk")}</th><th>${t("status")}</th><th>${t("openActions")}</th><th>${t("by")}</th><th>${t("refsShort")}</th></tr></thead><tbody>
+    ${rows.map(it=>{ rank++; const s=st(it.id), oa=openActs(it);
+      return `<tr><td class="rk">${rank}</td>
+      <td><b>${it.id}</b> · ${esc(DOMAINS.find(d=>d.key===it.d)[S.lang])}<div>${esc(it.tl[l])}</div>${s.n?`<div class="note-cell">📝 ${esc(s.n)}</div>`:""}</td>
+      <td><span class="badge"><i class="pip" style="background:${RISK_COLOR[risk(it)]}"></i>${t("r_"+risk(it))}</span></td>
+      <td><span class="stat-pill" style="background:${STATUS_COLOR[s.s]}">${t("st_"+s.s)}</span></td>
+      <td>${oa.length?`<ul>${oa.map(a=>`<li>${esc(actionText(a))}</li>`).join("")}</ul>`:`<i>${t("allActionsDone")}</i>`}</td>
+      <td>${esc(OWNERS[it.o][l])}</td>
+      <td>${it.refs.map(k=>`<button class="ref ${stdOf(k)}" data-ref="${esc(k)}">${esc(stdOf(k))} ${esc(ctlOf(k))}</button>`).join(" ")}</td></tr>`; }).join("")}
+    </tbody></table>`;
+  }).join("");
+  $("#report").innerHTML = `
+    <div class="report-head"><div><h2>${t("reportTitle")}</h2><p>${esc(t("reportSub"))}</p>
+      <p><b>${esc(m.client||"—")}</b> · ${esc(m.date||"")} ${m.auditor?" · "+esc(t("auditor"))+": "+esc(m.auditor):""}${m.stake?" · "+esc(t("stakeholders"))+": "+esc(m.stake):""}</p></div>
+      <div class="top-actions no-print"><button class="btn" data-act="csv">⬇ ${t("exportCsv")}</button><button class="btn" data-act="print">🖨 ${t("print")}</button><button class="btn primary" data-act="report">← ${t("checklist")}</button></div></div>
+    <div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div class="kpi" style="cursor:default"><div class="n num">${g.length}</div><div class="l">${t("sumGaps")}</div></div>
+      <div class="kpi" style="cursor:default"><div class="n num" style="color:var(--fail)">${g.filter(i=>risk(i)==="H").length}</div><div class="l"><i style="background:var(--fail)"></i>${t("sumHigh")}</div></div>
+      <div class="kpi" style="cursor:default"><div class="n num">${totalActs}</div><div class="l">${t("sumActions")}</div></div>
+      <div class="kpi" style="cursor:default"><div class="n num" style="color:var(--ink-3)">${notA.length}</div><div class="l">${t("sumNot")}</div></div>
+    </div>
+    ${g.length?`<div class="rep-grid">
+      <div class="viz"><h3>${t("roadmapTitle")}</h3><p class="hint">${t("roadmapHint")}</p>${roadmap(g)}<div class="legend">${["H","M","L"].map(r=>`<span><i style="background:${RISK_COLOR[r]}"></i>${t("risk")}: ${t("r_"+r)}</span>`).join("")}</div></div>
+      <div class="viz"><h3>${t("workloadTitle")}</h3><p class="hint">${t("vOwnerHint")}</p><div class="wbars">${ownerBars(g)}</div></div>
+    </div>`:""}
+    ${g.length? tiers : `<div class="empty-report">${t("none")}</div>`}
+    ${notA.length? `<div class="tier"><span class="pill" style="background:var(--open)">?</span><h3>${t("notAssessed")} (${notA.length})</h3></div><p style="font-size:13px;color:var(--ink-2)">${notA.map(i=>`<b>${i.id}</b> ${esc(i.tl[l])}`).join(" · ")}</p>`:""}`;
+}
+
+function roadmap(g){
+  const owners=[...new Set(g.map(i=>i.o))];
+  const TIER={I:"#b3261e",W:"#c4561c",M:"#c98a0b",Q:"#5d7a6a"};
+  let h=`<div class="roadmap"><div class="h corner">${t("owner")}</div>`+["I","W","M","Q"].map(u=>`<div class="h" style="background:${TIER[u]}">P${5-U_RANK[u]} · ${t("u_short_"+u)}</div>`).join("");
+  owners.forEach(o=>{ h+=`<div class="lane">${esc(OWNERS[o][L()])}</div>`;
+    ["I","W","M","Q"].forEach(u=>{ h+=`<div class="slot">${g.filter(i=>i.o===o&&urg(i)===u).map(i=>`<button class="chip" data-jump="${i.id}" style="background:${RISK_COLOR[risk(i)]}" data-tip="${esc(i.id+" — "+i.tl[L()]+" ("+t("risk")+": "+t("r_"+risk(i))+")")}">${i.id}</button>`).join("")}</div>`; }); });
+  return h+"</div>";
+}
+/* ---------------- popups / tooltip / toast ---------------- */
+function showRef(key){
+  const r = REFS[key]; if(!r) return;
+  const std = STANDARDS[stdOf(key)], l=L();
+  const users = ITEMS.filter(i=>i.refs.includes(key)).map(i=>i.id);
+  $("#modalBody").innerHTML = `
+    <span class="std-tag" style="background:${std.color}">${esc(std.name)} · ${esc(ctlOf(key))}</span>
+    <h3 style="margin:4px 0 2px;font-size:18px">${esc(r[l])}</h3>
+    <div style="font-size:13px;color:var(--ink-3)">${esc(l?std.full_ar:std.full_en)}</div>
+    <div class="quote">${esc(r[2+l])}</div>
+    ${l?`<div class="quote" dir="ltr" style="font-size:13.5px;color:var(--ink-2)">${esc(r[2])}</div>`:""}
+    <div class="para-note">ℹ ${esc(t("paraNote"))}</div>
+    <p><a class="btn primary" href="${std.url}" target="_blank" rel="noopener noreferrer">${t("openOfficial")}</a></p>
+    <div class="used-by">${t("usedBy")} ${users.map(u=>`<b>${u}</b>`).join(", ")}</div>`;
+  $("#modalTitle").textContent = t("refTitle");
+  $("#modal").classList.add("show"); $("#modal .x").focus();
+}
+function closeModal(){ $("#modal").classList.remove("show"); }
+const tip = $("#tip");
+document.addEventListener("mouseover",e=>{
+  const el = e.target.closest("[data-tip]"); if(!el){ tip.classList.remove("show"); return; }
+  tip.textContent = el.dataset.tip; const b = el.getBoundingClientRect();
+  tip.classList.add("show");
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = Math.min(Math.max(8, b.left + b.width/2 - w/2), innerWidth - w - 8), y = b.top - h - 8;
+  if(y<8) y = b.bottom + 8;
+  tip.style.left = x+"px"; tip.style.top = y+"px";
+});
+document.addEventListener("scroll",()=>tip.classList.remove("show"),true);
+let toastTimer, undoFn=null;
+function toast(msg, undo){
+  const el=$("#toast"); $("#toastMsg").textContent=msg; undoFn=undo||null;
+  $("#toastUndo").style.display = undo?"":"none"; $("#toastUndo").textContent=t("undo");
+  el.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),4500);
+}
+$("#toastUndo").addEventListener("click",()=>{ if(undoFn) undoFn(); $("#toast").classList.remove("show"); });
+
+/* ---------------- render all ---------------- */
+function render(){ renderDash(); if(document.body.classList.contains("show-report")) renderReport(); else renderList(); }
+
+function setStatus(id, v){
+  const s = st(id), prev = s.s;
+  s.s = (s.s===v) ? "open" : v;               // click again to clear
+  persist();
+  const card = $(`.item[data-id="${id}"]`);
+  if(card && S.hide && isDone(s.s) && F.s!==s.s){
+    card.dataset.status = s.s;
+    $$(".seg button",card).forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===s.s));
+    card.style.maxHeight = card.offsetHeight+"px";
+    requestAnimationFrame(()=>{ card.classList.add("leaving"); card.style.maxHeight="0px"; card.style.marginBottom="0px"; });
+    setTimeout(render, 450);
+    toast(t("hiddenToast", id), ()=>{ s.s=prev; persist(); render(); });
+  } else render();
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener("click", e=>{
+  const ref = e.target.closest("[data-ref]"); if(ref){ e.stopPropagation(); showRef(ref.dataset.ref); return; }
+  const jump = e.target.closest("[data-jump]"); if(jump){ const id=jump.dataset.jump; Object.keys(F).forEach(k=>F[k]=""); $("#q").value=""; applyLang(); open.add(id); showChecklist(); render(); setTimeout(()=>{ const el=$(`.item[data-id="${id}"]`); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); },60); return; }
+  const segb = e.target.closest(".seg button"); if(segb){ e.stopPropagation(); setStatus(segb.closest(".item").dataset.id, segb.dataset.v); return; }
+  const tog = e.target.closest("[data-toggle]");
+  if(tog && !e.target.closest("button,input,select,textarea,label")){ const id = tog.closest(".item").dataset.id; open.has(id)?open.delete(id):open.add(id); tog.closest(".item").classList.toggle("open"); return; }
+  const cell = e.target.closest("button.cell[data-r]"); if(cell){ const on=F.r===cell.dataset.r&&F.u===cell.dataset.u; F.r=on?"":cell.dataset.r; F.u=on?"":cell.dataset.u; $("#fRisk").value=F.r; $("#fUrg").value=F.u; render(); if(!on) $(".toolbar").scrollIntoView({behavior:"smooth"}); return; }
+  const stat = e.target.closest(".kpi[data-s]"); if(stat){ F.s = F.s===stat.dataset.s?"":stat.dataset.s; $("#fStatus").value=F.s; showChecklist(); render(); return; }
+  const db = e.target.closest(".sbar[data-d],.sector[data-d]"); if(db){ F.d = F.d===db.dataset.d?"":db.dataset.d; $("#fDomain").value=F.d; showChecklist(); render(); return; }
+  const lb = e.target.closest(".lang button"); if(lb){ $("#toast").classList.remove("show"); S.lang=lb.dataset.lang; persist(); applyLang(); render(); return; }
+  const act = e.target.closest("[data-act]"); if(act){ doAct(act.dataset.act); return; }
+  if(e.target.id==="modal" || e.target.closest("#modal .x")) closeModal();
+});
+document.addEventListener("change", e=>{
+  const cb = e.target.closest("[data-ai]");
+  if(cb){ const id=cb.closest(".item").dataset.id, s=st(id), i=+cb.dataset.ai;
+    s.a = cb.checked ? [...new Set([...s.a,i])] : s.a.filter(x=>x!==i);
+    cb.closest("li").classList.toggle("done", cb.checked); persist(); renderDash(); return; }
+  const adj = e.target.closest("[data-adj]");
+  if(adj){ const it=itemById(adj.closest(".item").dataset.id); st(it.id)[adj.dataset.adj] = adj.value===it[adj.dataset.adj]?null:adj.value; persist(); render(); return; }
+});
+document.addEventListener("input", e=>{
+  const n = e.target.closest("[data-notes]");
+  if(n){ st(n.closest(".item").dataset.id).n = n.value; persist(); return; }
+});
+$("#q").addEventListener("input", e=>{ F.q=e.target.value.trim(); renderList(); });
+$("#fDomain").addEventListener("change", e=>{ F.d=e.target.value; render(); });
+$("#fRisk").addEventListener("change", e=>{ F.r=e.target.value; render(); });
+$("#fUrg").addEventListener("change", e=>{ F.u=e.target.value; render(); });
+$("#fStatus").addEventListener("change", e=>{ F.s=e.target.value; render(); });
+$("#hideDone").addEventListener("change", e=>{ S.hide=e.target.checked; persist(); render(); });
+[["#mClient","client"],["#mAuditor","auditor"],["#mDate","date"],["#mStake","stake"]].forEach(([sel,k])=>$(sel).addEventListener("input",e=>{ S.meta[k]=e.target.value; persist(); }));
+$("#loadFile").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+  rd.onload=()=>{ try{ const d=JSON.parse(rd.result); if(d.items){ S=Object.assign(fresh(),d); persist(); applyLang(); render(); toast(t("loaded")); } }catch(err){} e.target.value=""; };
+  rd.readAsText(f);
+});
+document.addEventListener("keydown", e=>{
+  if(e.key==="Escape") closeModal();
+  if(e.key==="/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); showChecklist(); $("#q").focus(); }
+});
+
+function showChecklist(){ document.body.classList.remove("show-report"); $("#reportBtn").textContent = t("report"); }
+function doAct(a){
+  if(a==="report"){
+    const on = !document.body.classList.contains("show-report");
+    document.body.classList.toggle("show-report", on);
+    $("#reportBtn").textContent = on ? "← "+t("checklist") : t("report");
+    render(); scrollTo({top:0}); return;
+  }
+  if(a==="expand"){ ITEMS.forEach(i=>open.add(i.id)); renderList(); return; }
+  if(a==="collapse"){ open.clear(); renderList(); return; }
+  if(a==="print"){ if(!document.body.classList.contains("show-report")) doAct("report"); setTimeout(()=>{ try{ print(); }catch(e){} },150); return; }
+  if(a==="csv") return exportCsv();
+  if(a==="save"){ exportDialog(JSON.stringify(S,null,2), `audit-session-${S.meta.date||"session"}.json`, "application/json"); return; }
+  if(a==="load"){ $("#loadFile").click(); return; }
+  if(a==="reset"){ dialog(t("reset"), `<p>${esc(t("confirmReset"))}</p><p style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-act="cancel">${t("close")}</button><button class="btn primary" data-act="doReset">↺ ${t("reset")}</button></p>`); return; }
+  if(a==="doReset"){ const lang=S.lang; S=fresh(); S.lang=lang; persist(); open.clear(); closeModal(); applyLang(); render(); return; }
+  if(a==="cancel"){ closeModal(); return; }
+  if(a==="copy"){ const ta=$("#exportText"); ta.select(); const done=()=>toast(t("copied")); try{ navigator.clipboard.writeText(ta.value).then(done,()=>{ document.execCommand("copy"); done(); }); }catch(e){ try{ document.execCommand("copy"); done(); }catch(_){} } return; }
+  if(a==="dl"){ download(EXP.text, EXP.name, EXP.type); return; }
+}
+let EXP={};
+function dialog(title, html){ $("#modalTitle").textContent=title; $("#modalBody").innerHTML=html; $("#modal").classList.add("show"); }
+function exportDialog(text,name,type){
+  EXP={text,name,type};
+  dialog(name, `<p style="font-size:13px;color:var(--ink-2)">${esc(t("exportHelp"))}</p><textarea id="exportText" class="notes" style="min-height:220px;font-family:ui-monospace,Consolas,monospace;font-size:12px" dir="ltr" readonly>${esc(text)}</textarea><p style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:0"><button class="btn" data-act="copy">📋 ${t("copy")}</button><button class="btn primary" data-act="dl">⬇ ${t("downloadFile")}</button></p>`);
+}
+function download(text, name, type){
+  const b = new Blob([text],{type}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+}
+function exportCsv(){
+  const l=L(), q=v=>`"${String(v).replace(/"/g,'""')}"`;
+  const head = ["Priority rank","ID","Section","TL;DR","Audit question","Status","Risk","Urgency","Responsible","Standards","Open action items","Completed action items","Justification","Auditor notes"];
+  const ordered = [...gaps(), ...ITEMS.filter(i=>!gaps().includes(i))];
+  const rows = ordered.map((it,idx)=>{ const s=st(it.id);
+    const oa=it.a.filter((_,i)=>!s.a.includes(i)).map(actionText), da=it.a.filter((_,i)=>s.a.includes(i)).map(actionText);
+    return [["partial","fail"].includes(s.s)?idx+1:"", it.id, DOMAINS.find(d=>d.key===it.d)[S.lang], it.tl[l], it.q[l], t("st_"+s.s), t("r_"+risk(it)), t("u_"+urg(it)), OWNERS[it.o][l],
+      it.refs.map(k=>STANDARDS[stdOf(k)].name+" "+ctlOf(k)).join("; "), oa.join(" | "), da.join(" | "), it.j[l], s.n].map(q).join(",");
+  });
+  exportDialog("\ufeff"+[head.map(q).join(","),...rows].join("\r\n"), `audit-findings-${S.meta.date||"session"}.csv`, "text/csv;charset=utf-8");
+}
+
+/* ---------------- footer sources ---------------- */
+$("#srcLinks").innerHTML = Object.values(STANDARDS).map(s=>`<a href="${s.url}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>`).join("");
+
+/* engraved banknote background */
+(function(){
+  const W=1600,H=640; let d="";
+  for(let j=0;j<46;j++){ const y0=j*15-20, A=10+8*Math.sin(j*.7), ph=j*.35; d+=`<path d="`;
+    for(let x=0;x<=W;x+=16){ const y=y0+A*Math.sin(x/95+ph)+6*Math.sin(x/37-ph*1.7); d+=(x?"L":"M")+x+","+y.toFixed(1); }
+    d+=`" fill="none" stroke="${j%5?"rgba(226,194,122,.10)":"rgba(226,194,122,.2)"}" stroke-width="1"/>`; }
+  const e=$("#engrave"); e.setAttribute("viewBox",`0 0 ${W} ${H}`); e.innerHTML=d;
+})();
+applyLang(); render();
+window.__audit = {ITEMS, REFS, S:()=>S};
+})();
+</script>
+</body>
+</html>
